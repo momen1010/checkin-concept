@@ -100,7 +100,10 @@ export default function Hero() {
             initial={{ opacity: 0, scale: 0.6, rotate: 10 }} animate={{ opacity: 1, scale: 1, rotate: 6 }} transition={{ duration: 0.5, delay: 0.55, ease }}
             className="sticker absolute -top-4 start-8"
           >
-            طازة من الزيت 🔥
+            <span className="inline-flex items-center gap-1.5">
+              طازة من الزيت
+              <svg viewBox="0 0 24 24" className="size-4 shrink-0 text-red-600" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4-4 5-4 10a4 4 0 0 0 8 0c0-2-1-3-1-3s-0.5 2-1.5 2c-1 0-1.5-1-1.5-2C12 6 13.5 4 12 2z"/></svg>
+            </span>
           </motion.span>
         </motion.div>
       </div>
