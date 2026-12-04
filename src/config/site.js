@@ -13,7 +13,7 @@ export const site = {
   currency: 'ج.م',
   // Real restaurant contacts (from the owner):
   phone: '01140333302',        // restaurant hotline — call button & branches
-  whatsapp: '20119346488',     // WhatsApp orders go to the owner's number
+  whatsapp: '201119346488',     // WhatsApp orders go to the owner's number
   deliveryFee: 30,             // EGP, flat
   hours: 'مفتوحين ٢٤ ساعة',
 }

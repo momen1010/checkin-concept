@@ -185,7 +185,7 @@ export const branches = [
     hours: 'مفتوحين ٢٤ ساعة',
     phone: '01140333302',
     services: ['دليفري', 'استلام من الفرع'],
-    map: '#',
+    map: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('تشك ان فرايد تشيكن شارع المحكمة بني مزار المنيا'),
   },
   {
     name: 'فرع مغاغة',
@@ -193,6 +193,6 @@ export const branches = [
     hours: 'مفتوحين ٢٤ ساعة',
     phone: '01140333302',
     services: ['دليفري', 'استلام من الفرع'],
-    map: '#',
+    map: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('تشك ان فرايد تشيكن شارع الثورة مغاغة المنيا'),
   },
 ]

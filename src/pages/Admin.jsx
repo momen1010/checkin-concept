@@ -111,8 +111,12 @@ function useCollection(coll) {
 function OrdersAdmin() {
   const { docs, reload } = useCollection('orders')
   const setStatus = async (id, status) => {
-    const { doc, updateDoc } = await import('firebase/firestore')
+    const { doc, updateDoc, setDoc, serverTimestamp } = await import('firebase/firestore')
     await updateDoc(doc(db, 'orders', id), { status })
+    const order = docs?.find((d) => d.id === id)
+    if (order?.trackCode) {
+      await setDoc(doc(db, 'track', order.trackCode), { status, updatedAt: serverTimestamp() }, { merge: true })
+    }
     reload()
   }
   if (!docs) return <p className="mt-8 text-b1 text-ink-mute">بيحمّل…</p>

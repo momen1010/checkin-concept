@@ -4,7 +4,10 @@ import PriceTag, { egp } from '@/design/components/PriceTag.jsx'
 import Button from '@/design/components/Button.jsx'
 import { db } from '@/lib/firebase.js'
 import { site } from '@/config/site.js'
+import { items as menuItems, branches } from '@/data/menu.js'
 import { useTray } from './TrayContext.jsx'
+
+const UPSELL_IDS = ['sauce', 'fries-pack', 'coleslaw', 'v-cola']
 
 const inputCls =
   'w-full rounded-md border border-line bg-paper px-4 py-2.5 font-body text-b1 text-ink placeholder:text-ink-mute focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600/20'
@@ -13,7 +16,8 @@ const inputCls =
 export default function TrayPanel() {
   const { open, setOpen, list, total, add, dec, remove, clear } = useTray()
   const [step, setStep] = useState('cart') // cart | form | done
-  const [form, setForm] = useState({ name: '', phone: '', address: '', notes: '' })
+  const [form, setForm] = useState({ name: '', phone: '', address: '', notes: '', branch: branches[0]?.name || '' })
+  const [trackCode, setTrackCode] = useState(null)
   const [orderState, setOrderState] = useState({ status: 'idle', id: null })
   const [copied, setCopied] = useState(false)
   const closeBtn = useRef(null)
@@ -29,7 +33,9 @@ export default function TrayPanel() {
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = '' }
   }, [open, setOpen])
 
-  useEffect(() => { if (!open) { setStep('cart'); setOrderState({ status: 'idle', id: null }) } }, [open])
+  useEffect(() => { if (!open) { setStep('cart'); setOrderState({ status: 'idle', id: null }); setTrackCode(null) } }, [open])
+
+  const upsells = menuItems.filter((i) => UPSELL_IDS.includes(i.id) && !list.some(({ item }) => item.id === i.id || item.id.startsWith(i.id + '--')))
 
   const orderText = () =>
     `طلب من موقع تشك-إن${orderState.id ? ` — رقم ${orderState.id.slice(0, 6)}` : ''}\n` +
@@ -37,6 +43,8 @@ export default function TrayPanel() {
     `\nالمجموع: ${egp(total)} ج.م` +
     `\nالتوصيل: ${egp(deliveryFee)} ج.م` +
     `\nالإجمالي: ${egp(grandTotal)} ج.م` +
+    (form.branch ? `\nالفرع: ${form.branch}` : '') +
+    (trackCode ? `\nرقم المتابعة: ${trackCode}` : '') +
     (form.name ? `\nالاسم: ${form.name}` : '') +
     (form.phone ? `\nالموبايل: ${form.phone}` : '') +
     (form.address ? `\nالعنوان: ${form.address}` : '') +
@@ -55,15 +63,24 @@ export default function TrayPanel() {
     setOrderState({ status: 'sending', id: null })
     try {
       const { collection, addDoc, serverTimestamp } = await import('firebase/firestore')
+      const code = Math.random().toString(36).slice(2, 8).toUpperCase()
       const ref = await addDoc(collection(db, 'orders'), {
         lines: list.map(({ item, qty }) => ({ id: item.id, name: item.name, price: item.price, qty })),
         subtotal: total,
         deliveryFee,
         total: grandTotal,
-        customer: { name: form.name.trim(), phone: form.phone.trim(), address: form.address.trim(), notes: form.notes.trim() },
+        customer: { name: form.name.trim(), phone: form.phone.trim(), address: form.address.trim(), notes: form.notes.trim(), branch: form.branch },
+        trackCode: code,
         status: 'new',
         createdAt: serverTimestamp(),
       })
+      const { doc, setDoc } = await import('firebase/firestore')
+      await setDoc(doc(db, 'track', code), {
+        status: 'new',
+        phone: form.phone.trim(),
+        updatedAt: serverTimestamp(),
+      })
+      setTrackCode(code)
       setOrderState({ status: 'sent', id: ref.id })
       setStep('done')
     } catch {
@@ -123,8 +140,8 @@ export default function TrayPanel() {
                   </span>
                   <h3 className="font-display text-h1 font-extrabold">طلبك وصل للمطعم</h3>
                   <p className="text-b1 text-ink-soft">
-                    رقم الأوردر: <span className="num font-bold text-ink">{orderState.id?.slice(0, 6)}</span>
-                    <br />هيتم التأكيد معاك تليفونياً على الرقم اللي كتبته.
+                    رقم المتابعة: <span className="num font-bold text-ink" dir="ltr">{trackCode}</span>
+                    <br />تابع حالة طلبك من صفحة <a href="/track" className="font-semibold text-red-600 underline">تتبع الطلب</a> برقم المتابعة ورقم موبايلك.
                   </p>
                   <Button href={waLink} variant="yellow" size="md" target="_blank" rel="noreferrer">
                     ابعت الطلب واتساب كمان
@@ -153,6 +170,25 @@ export default function TrayPanel() {
                     ))}
                   </ul>
 
+                  {step === 'cart' && upsells.length > 0 && (
+                    <div className="mt-5 rounded-lg border border-dashed border-line bg-paper/60 p-3">
+                      <p className="mb-2 text-cap font-bold text-ink-mute">تنساش تضيف؟</p>
+                      <div className="flex flex-wrap gap-2">
+                        {upsells.map((u) => (
+                          <button
+                            key={u.id}
+                            onClick={() => add(u)}
+                            className="inline-flex items-center gap-1.5 rounded-pill border border-line bg-paper px-3 py-1.5 text-cap font-bold text-ink-soft transition-colors duration-2 hover:border-red-600 hover:text-red-600"
+                          >
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14"/></svg>
+                            {u.name}
+                            <span className="num">{egp(u.price)}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {step === 'form' && (
                     <div className="mt-5 space-y-3 border-t border-line pt-5">
                       <div>
@@ -166,6 +202,23 @@ export default function TrayPanel() {
                       <div>
                         <label htmlFor="ord-address" className="mb-1 block text-b2 font-semibold">العنوان بالتفصيل</label>
                         <input id="ord-address" className={inputCls} value={form.address} onChange={set('address')} placeholder="الشارع، رقم العمارة، الدور، علامة مميزة" autoComplete="street-address" />
+                      </div>
+                      <div>
+                        <span className="mb-1 block text-b2 font-semibold">أقرب فرع ليك</span>
+                        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="الفرع">
+                          {branches.map((b) => (
+                            <button
+                              key={b.name}
+                              type="button"
+                              role="radio"
+                              aria-checked={form.branch === b.name}
+                              onClick={() => setForm((f) => ({ ...f, branch: b.name }))}
+                              className={`rounded-md border px-3 py-2 text-b2 font-bold transition-colors duration-2 ${form.branch === b.name ? 'border-red-600 bg-red-600 text-white' : 'border-line bg-paper text-ink-soft hover:border-ink'}`}
+                            >
+                              {b.name.replace('فرع ', '')}
+                            </button>
+                          ))}
+                        </div>
                       </div>
                       <div>
                         <label htmlFor="ord-notes" className="mb-1 block text-b2 font-semibold">ملاحظات (اختياري)</label>

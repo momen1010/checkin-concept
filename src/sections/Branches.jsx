@@ -3,7 +3,7 @@ import Reveal, { Stagger, StaggerItem } from '@/design/components/Reveal.jsx'
 import Badge from '@/design/components/Badge.jsx'
 import { branches } from '@/data/menu.js'
 
-/** Branches — address cards with services, hours and phone. Placeholder data for the demo. */
+/** Branches — real address cards with services, hours, phone and map links. */
 export default function Branches() {
   return (
     <section aria-labelledby="branches" className="bg-paper py-section">
@@ -41,10 +41,10 @@ export default function Branches() {
                   <a href={`tel:${b.phone}`} className="num text-b2 font-semibold text-ink transition-colors hover:text-red-600" dir="ltr">
                     {b.phone}
                   </a>
-                  <span className="inline-flex items-center gap-1.5 text-b2 font-semibold text-red-600">
+                  <a href={b.map} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-b2 font-semibold text-red-600 transition-colors hover:text-red-500">
                     شوف على الخريطة
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M18 13v6H6V6h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
-                  </span>
+                  </a>
                 </div>
               </div>
             </StaggerItem>
