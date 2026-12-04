@@ -3,6 +3,7 @@ import PriceTag from '@/design/components/PriceTag.jsx'
 import Reveal, { Stagger, StaggerItem } from '@/design/components/Reveal.jsx'
 import { useOffers } from '@/lib/OffersContext.jsx'
 import { offerImage, offerItems, offerPriceOf, offerTitle, oldPriceOf } from '@/lib/offers.js'
+import { tagsFor } from '@/lib/upsell.js'
 import { useTray } from '@/features/tray/TrayContext.jsx'
 
 /**
@@ -72,6 +73,10 @@ export default function OffersSection() {
                           img: offerImage(o),
                           offerId: o.id,
                           oldPrice: old > price ? old : undefined,
+                          // what the meal already covers, so the tray stops suggesting it
+                          includes: items.length
+                            ? [...new Set(items.flatMap((l) => tagsFor({ id: l.id, name: l.name })))]
+                            : tagsFor({ name: offerTitle(o), desc: o.desc }),
                         })}
                         className="inline-flex h-10 items-center gap-1.5 rounded-pill bg-yellow-400 px-4 font-display text-b2 font-bold text-ink border-2 border-ink shadow-sticker transition-all duration-2 ease-std hover:-translate-y-0.5 active:translate-y-0"
                       >

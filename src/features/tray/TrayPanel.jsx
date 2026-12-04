@@ -4,10 +4,10 @@ import PriceTag, { egp } from '@/design/components/PriceTag.jsx'
 import Button from '@/design/components/Button.jsx'
 import { db } from '@/lib/firebase.js'
 import { site } from '@/config/site.js'
-import { items as menuItems, branches } from '@/data/menu.js'
+import { branches } from '@/data/menu.js'
+import { useMenu } from '@/lib/useMenu.js'
+import { pickUpsells } from '@/lib/upsell.js'
 import { useTray } from './TrayContext.jsx'
-
-const UPSELL_IDS = ['sauce', 'fries-pack', 'coleslaw', 'v-cola']
 
 const inputCls =
   'w-full rounded-md border border-line bg-paper px-4 py-2.5 font-body text-b1 text-ink placeholder:text-ink-mute focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600/20'
@@ -35,7 +35,8 @@ export default function TrayPanel() {
 
   useEffect(() => { if (!open) { setStep('cart'); setOrderState({ status: 'idle', id: null }); setTrackCode(null) } }, [open])
 
-  const upsells = menuItems.filter((i) => UPSELL_IDS.includes(i.id) && !list.some(({ item }) => item.id === i.id || item.id.startsWith(i.id + '--')))
+  const { items: menu } = useMenu()
+  const upsells = pickUpsells(list, menu)
 
   const orderText = () =>
     `طلب من موقع تشك-إن${orderState.id ? ` — رقم ${orderState.id.slice(0, 6)}` : ''}\n` +
