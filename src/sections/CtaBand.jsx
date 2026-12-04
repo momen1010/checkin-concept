@@ -16,7 +16,6 @@ export default function CtaBand() {
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Button to="/menu" variant="dark" size="lg">ابدأ الطلب</Button>
-              <Button to="/design" variant="outline" size="lg">شوف نظام التصميم</Button>
             </div>
           </div>
         </Reveal>

@@ -51,7 +51,7 @@
   --ci-space-12: 3rem;
   --ci-space-16: 4rem;
   --ci-space-24: 6rem;
-  --ci-space-section: clamp(4.5rem, 9vw, 8rem); /* vertical rhythm between sections */
+  --ci-space-section: clamp(2.75rem, 5.5vw, 5rem); /* vertical rhythm between sections */
   --ci-space-band: clamp(2.5rem, 5vw, 4rem);
 
   /* --- Radii ----------------------------------------------- */

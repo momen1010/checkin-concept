@@ -65,13 +65,13 @@ export default function Hero() {
 
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 0.36 }}
-            className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3"
+            className="mt-10 flex items-center justify-between gap-3 sm:justify-start sm:gap-x-8"
           >
-            <div><span className="num font-display text-h1 font-extrabold text-red-600">١٢</span><span className="block text-b2 text-ink-mute">ساعة تتبيلة</span></div>
+            <div><span className="num font-display text-h2 sm:text-h1 font-extrabold text-red-600">١٢</span><span className="block text-b2 text-ink-mute">ساعة تتبيلة</span></div>
             <div className="h-9 w-px bg-line" aria-hidden />
-            <div><span className="num font-display text-h1 font-extrabold text-red-600">٢×</span><span className="block text-b2 text-ink-mute">تحمير مزدوج</span></div>
+            <div><span className="num font-display text-h2 sm:text-h1 font-extrabold text-red-600">٢×</span><span className="block text-b2 text-ink-mute">تحمير مزدوج</span></div>
             <div className="h-9 w-px bg-line" aria-hidden />
-            <div><span className="num font-display text-h1 font-extrabold text-red-600">٣٨K</span><span className="block text-b2 text-ink-mute">متابع بيحبوا القرمشة</span></div>
+            <div><span className="num font-display text-h2 sm:text-h1 font-extrabold text-red-600">٣٨K</span><span className="block text-b2 text-ink-mute">متابع بيحبوا القرمشة</span></div>
           </motion.div>
         </div>
 

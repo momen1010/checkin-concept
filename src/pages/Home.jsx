@@ -13,12 +13,12 @@ export default function Home() {
     <>
       <Hero />
       <Ticker />
-      <SignatureRail />
-      <MenuBoard />
       <OffersSection />
+      <MenuBoard />
+      <SignatureRail />
+      <Branches />
       <Story />
       <Gallery />
-      <Branches />
       <CtaBand />
     </>
   )

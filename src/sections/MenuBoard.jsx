@@ -80,7 +80,7 @@ export default function MenuBoard({ full = false }) {
           aria-labelledby={`tab-${cat}`}
           className="mt-6 grid gap-4 sm:grid-cols-2"
         >
-          {list.map((item) => <MenuItemCard key={item.id} item={item} layout="row" />)}
+          {(full ? list : list.slice(0, 8)).map((item) => <MenuItemCard key={item.id} item={item} layout="row" />)}
         </div>
 
         {full && list.length === 0 && (
@@ -100,7 +100,7 @@ export default function MenuBoard({ full = false }) {
 
         {!full && (
           <Reveal className="mt-10 flex justify-center">
-            <Button to="/menu" variant="outline" size="lg">شوف المنيو كامل</Button>
+            <Button to="/menu" variant="outline" size="lg">شوف المنيو كامل (٧٣ صنف)</Button>
           </Reveal>
         )}
       </div>

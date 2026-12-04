@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Button from '@/design/components/Button.jsx'
 import Badge from '@/design/components/Badge.jsx'
 import Tabs from '@/design/components/Tabs.jsx'
@@ -50,6 +50,14 @@ function Block({ title, children }) {
 
 /** The living reference: every token and component, on one page. */
 export default function DesignSystem() {
+  useEffect(() => {
+    let m = document.querySelector('meta[name="robots"]')
+    if (!m) { m = document.createElement('meta'); m.name = 'robots'; document.head.appendChild(m) }
+    const prev = m.content
+    m.content = 'noindex, nofollow'
+    return () => { m.content = prev }
+  }, [])
+
   const [tab, setTab] = useState('all')
   const sample = items[3]
 
