@@ -68,7 +68,14 @@ export function includedTags(list) {
 }
 
 const LIGHT = ['drink', 'icecream', 'sauce']
-const UPSELL_CATS = ['extras', 'sides', 'refreshers', 'icecream']
+
+/** What a customer most often still wants, cheapest first inside each group. */
+const RANK = { drink: 0, icecream: 1, sauce: 2, fries: 3, coleslaw: 4, bread: 5 }
+const rankOf = (tags) => {
+  for (const t of ['drink', 'icecream', 'sauce', 'fries', 'coleslaw', 'bread']) if (tags.includes(t)) return RANK[t]
+  return 9
+}
+const UPSELL_CATS = ['extras', 'sides', 'refreshers', 'drinks', 'icecream']
 const MAX_PRICE = 70
 
 /**
@@ -85,11 +92,13 @@ export function pickUpsells(list, menu, limit = 4) {
     .filter((i) => !inCart.has(i.id))
     .filter((i) => UPSELL_CATS.includes(i.cat))
     .filter((i) => (Number(i.price) || 0) <= MAX_PRICE)
-    .filter((i) => {
-      const tags = tagsFor(i)
+    .map((i) => ({ item: i, tags: tagsFor(i) }))
+    .filter(({ tags }) => {
       if (tags.some((t) => included.has(t))) return false
       if (bigOrder && !tags.some((t) => LIGHT.includes(t))) return false
       return true
     })
+    .sort((a, b) => rankOf(a.tags) - rankOf(b.tags) || (Number(a.item.price) || 0) - (Number(b.item.price) || 0))
     .slice(0, limit)
+    .map(({ item }) => item)
 }
