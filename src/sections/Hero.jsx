@@ -6,7 +6,7 @@ import PriceTag from '@/design/components/PriceTag.jsx'
 import { items } from '@/data/menu.js'
 import { useTray } from '@/features/tray/TrayContext.jsx'
 
-const bucket = items.find((i) => i.id === 'bucket-8')
+const bucket = items.find((i) => i.id === 'big-dinner')
 const ease = [0.2, 0.7, 0.2, 1]
 
 /**
