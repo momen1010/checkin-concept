@@ -47,9 +47,9 @@ export default function OffersSection() {
             <h3 className="font-display text-d3 font-extrabold text-yellow-400">وجبات العيلة</h3>
             <span className="h-px flex-1 bg-cream/15" aria-hidden />
           </Reveal>
-          <Stagger className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Stagger className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {offers.crunch.map((o) => (
-              <StaggerItem key={o.id} className={o.n === '٤' ? 'sm:col-span-2 lg:col-span-1' : ''}>
+              <StaggerItem key={o.id}>
                 <article className="group flex h-full flex-col overflow-hidden rounded-lg border border-cream/15 bg-red-900/40 shadow-md transition-all duration-2 ease-std hover:-translate-y-1 hover:border-yellow-400/60">
                   <div className="relative aspect-[16/10] overflow-hidden">
                     <img src={o.img} alt={o.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-3 ease-out group-hover:scale-[1.04]" />
