@@ -18,7 +18,6 @@ export default function Footer() {
             <Link to="/" className="link-underline w-fit text-cream/80 hover:text-cream">الرئيسية</Link>
             <Link to="/menu" className="link-underline w-fit text-cream/80 hover:text-cream">المنيو</Link>
               <Link to="/track" className="link-underline w-fit text-cream/80 hover:text-cream">تتبع الطلب</Link>
-            <Link to="/design" className="link-underline w-fit text-cream/80 hover:text-cream">نظام التصميم</Link>
           </nav>
           <div className="text-b2 text-cream/60">
             <span className="mb-2 block text-cap font-semibold uppercase tracking-[0.18em] text-yellow-400">عن المشروع</span>
