@@ -39,7 +39,7 @@ export default function TrayPanel() {
 
   const orderText = () =>
     `طلب من موقع تشك-إن${orderState.id ? ` — رقم ${orderState.id.slice(0, 6)}` : ''}\n` +
-    list.map(({ item, qty }) => `• ${item.offerId ? 'عرض ' : ''}${item.name} ×${qty} — ${egp(item.price * qty)} ج.م`).join('\n') +
+    list.map(({ item, qty }) => `• ${item.offerId && !item.name.includes('عرض') ? 'عرض ' : ''}${item.name} ×${qty} — ${egp(item.price * qty)} ج.م`).join('\n') +
     `\nالمجموع: ${egp(total)} ج.م` +
     `\nالتوصيل: ${egp(deliveryFee)} ج.م` +
     `\nالإجمالي: ${egp(grandTotal)} ج.م` +
