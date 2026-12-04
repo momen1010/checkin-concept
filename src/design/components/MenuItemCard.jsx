@@ -2,20 +2,32 @@ import { useState } from 'react'
 import Badge from './Badge.jsx'
 import PriceTag from './PriceTag.jsx'
 import { useTray } from '@/features/tray/TrayContext.jsx'
+import { useOffers } from '@/lib/OffersContext.jsx'
+import { salePriceFor } from '@/lib/offers.js'
 
 /**
  * MenuItemCard — image-first product card.
  * layout: card (grid) | row (compact list)
+ * A live discount offer on the item shows the offer tag and the old price struck through.
  */
 export default function MenuItemCard({ item, layout = 'card' }) {
   const { add } = useTray()
+  const { offers } = useOffers()
   const [sizeIdx, setSizeIdx] = useState(0)
   const size = item.sizes?.[sizeIdx]
-  const price = size ? size.price : item.price
+  const listPrice = size ? size.price : item.price
+  const sale = item.sizes ? null : salePriceFor(item, offers)
+  const price = sale ? sale.price : listPrice
   // tray entry carries the chosen size in its id/name so sizes stay separate lines
-  const eff = size
-    ? { ...item, id: `${item.id}--${size.label}`, name: `${item.name} (${size.label})`, price }
-    : item
+  const eff = sale
+    ? { ...item, price: sale.price, offerId: sale.offer.id, oldPrice: listPrice }
+    : size
+      ? { ...item, id: `${item.id}--${size.label}`, name: `${item.name} (${size.label})`, price }
+      : item
+
+  const OldPrice = ({ className = '' }) => (
+    <span className={`num text-b2 text-ink-mute line-through ${className}`}>{listPrice} ج.م</span>
+  )
 
   if (layout === 'row') {
     return (
@@ -24,11 +36,15 @@ export default function MenuItemCard({ item, layout = 'card' }) {
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <h3 className="truncate font-display text-h3 font-bold">{item.name}</h3>
-            {item.badge && <Badge tone="yellow">{item.badge}</Badge>}
+            {sale && <Badge tone="red">عرض</Badge>}
+            {!sale && item.badge && <Badge tone="yellow">{item.badge}</Badge>}
           </div>
           <p className="mt-0.5 line-clamp-1 text-b2 text-ink-mute">{item.desc}</p>
         </div>
-        <PriceTag value={price} size="sm" className="shrink-0 text-ink" />
+        <div className="flex shrink-0 flex-col items-end">
+          {sale && <OldPrice />}
+          <PriceTag value={price} size="sm" className={sale ? 'text-red-600' : 'text-ink'} />
+        </div>
         <button
           onClick={() => add(eff)}
           aria-label={`أضف ${item.name} للطلب`}
@@ -49,9 +65,11 @@ export default function MenuItemCard({ item, layout = 'card' }) {
           loading="lazy"
           className="h-full w-full object-cover transition-transform duration-3 ease-out group-hover:scale-[1.04]"
         />
-        {item.badge && (
+        {sale ? (
+          <span className="sticker absolute start-3 top-3 bg-red-600 text-white">عرض</span>
+        ) : item.badge ? (
           <span className="sticker absolute start-3 top-3">{item.badge}</span>
-        )}
+        ) : null}
       </div>
       <div className="flex flex-1 flex-col p-4">
         <h3 className="font-display text-h3 font-bold">{item.name}</h3>
@@ -72,7 +90,10 @@ export default function MenuItemCard({ item, layout = 'card' }) {
           </div>
         )}
         <div className="mt-4 flex items-center justify-between gap-2">
-          <PriceTag value={price} />
+          <div className="flex flex-col">
+            {sale && <OldPrice />}
+            <PriceTag value={price} className={sale ? 'text-red-600' : ''} />
+          </div>
           <button
             onClick={() => add(eff)}
             className="inline-flex h-10 items-center gap-1.5 rounded-pill bg-red-600 px-4 font-display text-b2 font-bold text-white shadow-sm transition-all duration-2 ease-std hover:bg-red-500 hover:-translate-y-0.5 active:translate-y-0"

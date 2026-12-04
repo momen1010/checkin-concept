@@ -39,7 +39,7 @@ export default function TrayPanel() {
 
   const orderText = () =>
     `طلب من موقع تشك-إن${orderState.id ? ` — رقم ${orderState.id.slice(0, 6)}` : ''}\n` +
-    list.map(({ item, qty }) => `• ${item.name} ×${qty} — ${egp(item.price * qty)} ج.م`).join('\n') +
+    list.map(({ item, qty }) => `• ${item.offerId ? 'عرض ' : ''}${item.name} ×${qty} — ${egp(item.price * qty)} ج.م`).join('\n') +
     `\nالمجموع: ${egp(total)} ج.م` +
     `\nالتوصيل: ${egp(deliveryFee)} ج.م` +
     `\nالإجمالي: ${egp(grandTotal)} ج.م` +
@@ -65,7 +65,14 @@ export default function TrayPanel() {
       const { collection, addDoc, serverTimestamp } = await import('firebase/firestore')
       const code = Math.random().toString(36).slice(2, 8).toUpperCase()
       const ref = await addDoc(collection(db, 'orders'), {
-        lines: list.map(({ item, qty }) => ({ id: item.id, name: item.name, price: item.price, qty })),
+        lines: list.map(({ item, qty }) => ({
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          qty,
+          ...(item.offerId ? { offerId: item.offerId } : {}),
+          ...(item.oldPrice ? { oldPrice: item.oldPrice } : {}),
+        })),
         subtotal: total,
         deliveryFee,
         total: grandTotal,
@@ -155,8 +162,14 @@ export default function TrayPanel() {
                       <li key={item.id} className="flex items-center gap-3 rounded-lg border border-line bg-paper p-3">
                         <img src={item.img} alt="" className="h-14 w-14 shrink-0 rounded-md object-cover" />
                         <div className="min-w-0 flex-1">
-                          <div className="truncate font-display text-b1 font-bold">{item.name}</div>
-                          <PriceTag value={item.price} size="sm" className="text-ink-mute" />
+                          <div className="flex items-center gap-1.5">
+                            {item.offerId && <span className="rounded-pill bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white">عرض</span>}
+                            <span className="truncate font-display text-b1 font-bold">{item.name}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            {item.oldPrice ? <span className="num text-cap text-ink-mute line-through">{egp(item.oldPrice)} ج.م</span> : null}
+                            <PriceTag value={item.price} size="sm" className={item.offerId ? 'text-red-600' : 'text-ink-mute'} />
+                          </div>
                         </div>
                         <div className="flex items-center gap-1">
                           <button onClick={() => dec(item.id)} aria-label="قلل" className="flex h-8 w-8 items-center justify-center rounded-pill border border-line bg-paper font-bold transition-colors hover:border-ink">−</button>

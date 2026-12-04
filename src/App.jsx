@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { TrayProvider } from '@/features/tray/TrayContext.jsx'
+import { OffersProvider } from '@/lib/OffersContext.jsx'
 import TrayBar from '@/features/tray/TrayBar.jsx'
 import TrayPanel from '@/features/tray/TrayPanel.jsx'
 import Header from '@/sections/Header.jsx'
@@ -21,6 +22,7 @@ function ScrollToTop() {
 export default function App() {
   return (
     <BrowserRouter>
+      <OffersProvider>
       <TrayProvider>
         <ScrollToTop />
         <Header />
@@ -38,6 +40,7 @@ export default function App() {
         <TrayBar />
         <TrayPanel />
       </TrayProvider>
+      </OffersProvider>
     </BrowserRouter>
   )
 }

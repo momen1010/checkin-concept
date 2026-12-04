@@ -4,6 +4,7 @@ import Button from '@/design/components/Button.jsx'
 import PriceTag from '@/design/components/PriceTag.jsx'
 import Badge from '@/design/components/Badge.jsx'
 import { orderStatuses } from '@/config/site.js'
+import OffersAdmin from '@/features/admin/OffersAdmin.jsx'
 
 const inputCls =
   'w-full rounded-md border border-line bg-paper px-3 py-2 font-body text-b2 text-ink focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600/20'
@@ -214,16 +215,4 @@ function MenuAdmin() {
   const { docs, reload } = useCollection('menu')
   if (!docs) return <p className="mt-8 text-b1 text-ink-mute">بيحمّل…</p>
   return <EditableItems coll="menu" docs={docs} reload={reload} fields={[['name', 'الاسم', 'flex-1'], ['price', 'السعر', 'w-24'], ['badge', 'بادج', 'w-28']]} />
-}
-
-function OffersAdmin() {
-  const { docs, reload } = useCollection('offers')
-  if (!docs) return <p className="mt-8 text-b1 text-ink-mute">بيحمّل…</p>
-  const sorted = useMemo(() => [...docs].sort((a, b) => (a.family > b.family ? 1 : -1) || a.sort - b.sort), [docs])
-  return (
-    <div>
-      <p className="mt-6 text-b2 text-ink-mute">عروض القرمشة والسيطرة — عدّل الاسم/الوصف/السعر أو وقّف العرض.</p>
-      <EditableItems coll="offers" docs={sorted} reload={reload} fields={[['name', 'الاسم', 'flex-1'], ['price', 'السعر', 'w-24']]} />
-    </div>
-  )
 }
