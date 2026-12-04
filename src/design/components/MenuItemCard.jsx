@@ -18,7 +18,7 @@ export default function MenuItemCard({ item, layout = 'card' }) {
             <h3 className="truncate font-display text-h3 font-bold">{item.name}</h3>
             {item.badge && <Badge tone="yellow">{item.badge}</Badge>}
           </div>
-          <p className="mt-0.5 line-clamp-1 text-b-2 text-ink-mute">{item.desc}</p>
+          <p className="mt-0.5 line-clamp-1 text-b2 text-ink-mute">{item.desc}</p>
         </div>
         <PriceTag value={item.price} size="sm" className="shrink-0 text-ink" />
         <button
@@ -47,12 +47,12 @@ export default function MenuItemCard({ item, layout = 'card' }) {
       </div>
       <div className="flex flex-1 flex-col p-4">
         <h3 className="font-display text-h3 font-bold">{item.name}</h3>
-        <p className="mt-1 line-clamp-2 flex-1 text-b-2 text-ink-soft">{item.desc}</p>
+        <p className="mt-1 line-clamp-2 flex-1 text-b2 text-ink-soft">{item.desc}</p>
         <div className="mt-4 flex items-center justify-between gap-2">
           <PriceTag value={item.price} />
           <button
             onClick={() => add(item)}
-            className="inline-flex h-10 items-center gap-1.5 rounded-pill bg-red-600 px-4 font-display text-b-2 font-bold text-white shadow-sm transition-all duration-2 ease-std hover:bg-red-500 hover:-translate-y-0.5 active:translate-y-0"
+            className="inline-flex h-10 items-center gap-1.5 rounded-pill bg-red-600 px-4 font-display text-b2 font-bold text-white shadow-sm transition-all duration-2 ease-std hover:bg-red-500 hover:-translate-y-0.5 active:translate-y-0"
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14"/></svg>
             أضف

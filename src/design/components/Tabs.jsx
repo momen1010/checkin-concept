@@ -30,7 +30,7 @@ export default function Tabs({ items, value, onChange, className = '' }) {
             aria-controls={`panel-${it.id}`}
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(it.id)}
-            className={`h-11 shrink-0 rounded-pill border-2 px-5 font-display font-bold text-b-2 transition-all duration-2 ease-std ${
+            className={`h-11 shrink-0 rounded-pill border-2 px-5 font-display font-bold text-b2 transition-all duration-2 ease-std ${
               active
                 ? 'border-ink bg-ink text-cream shadow-sticker'
                 : 'border-line bg-paper text-ink-soft hover:border-ink/40 hover:text-ink'

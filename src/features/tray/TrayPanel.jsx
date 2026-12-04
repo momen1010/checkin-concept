@@ -62,7 +62,7 @@ export default function TrayPanel() {
               {list.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
                   <span className="text-4xl" aria-hidden>🍗</span>
-                  <p className="text-b-1 text-ink-soft">الطلب فاضي. ضيف حاجة مقرمشة من المنيو.</p>
+                  <p className="text-b1 text-ink-soft">الطلب فاضي. ضيف حاجة مقرمشة من المنيو.</p>
                   <Button variant="outline" size="sm" onClick={() => setOpen(false)}>ارجع للمنيو</Button>
                 </div>
               ) : (
@@ -71,7 +71,7 @@ export default function TrayPanel() {
                     <li key={item.id} className="flex items-center gap-3 rounded-lg border border-line bg-paper p-3">
                       <img src={item.img} alt="" className="h-14 w-14 shrink-0 rounded-md object-cover" />
                       <div className="min-w-0 flex-1">
-                        <div className="truncate font-display text-b-1 font-bold">{item.name}</div>
+                        <div className="truncate font-display text-b1 font-bold">{item.name}</div>
                         <PriceTag value={item.price} size="sm" className="text-ink-mute" />
                       </div>
                       <div className="flex items-center gap-1">
@@ -91,7 +91,7 @@ export default function TrayPanel() {
             {list.length > 0 && (
               <div className="border-t border-line px-5 py-4">
                 <div className="mb-3 flex items-center justify-between">
-                  <span className="text-b-1 text-ink-soft">الإجمالي</span>
+                  <span className="text-b1 text-ink-soft">الإجمالي</span>
                   <PriceTag value={total} size="lg" />
                 </div>
                 <div className="grid grid-cols-2 gap-2">

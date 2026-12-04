@@ -67,7 +67,7 @@ export default function DesignSystem() {
             <div key={name} className="overflow-hidden rounded-lg border border-line bg-paper">
               <div className="h-20" style={{ background: hex }} />
               <div className="p-3">
-                <div className="font-display text-b-2 font-bold" dir="ltr">--ci-{name}</div>
+                <div className="font-display text-b2 font-bold" dir="ltr">--ci-{name}</div>
                 <div className="num text-cap text-ink-mute" dir="ltr">{hex}</div>
                 <div className="mt-1 text-cap text-ink-soft">{use}</div>
               </div>
@@ -80,12 +80,12 @@ export default function DesignSystem() {
         <div className="space-y-6">
           {typeRows.map(([cls, sampleText, applied]) => (
             <div key={cls} className="grid items-baseline gap-2 border-b border-line pb-4 md:grid-cols-12">
-              <code dir="ltr" className="text-b-2 text-ink-mute md:col-span-3">{cls}</code>
+              <code dir="ltr" className="text-b2 text-ink-mute md:col-span-3">{cls}</code>
               <span className={`${applied} md:col-span-9`}>{sampleText}</span>
             </div>
           ))}
         </div>
-        <p className="text-b-2 text-ink-mute">العناوين: Baloo Bhaijaan 2 · النصوص: Rubik. الأرقام دايماً LTR بخاصية .num.</p>
+        <p className="text-b2 text-ink-mute">العناوين: Baloo Bhaijaan 2 · النصوص: Rubik. الأرقام دايماً LTR بخاصية .num.</p>
       </Block>
 
       <Block title="الأزرار">
@@ -147,7 +147,7 @@ export default function DesignSystem() {
       </Block>
 
       <Block title="الحركة">
-        <p className="max-w-xl text-b-1 text-ink-soft">
+        <p className="max-w-xl text-b1 text-ink-soft">
           حركة واحدة ثابتة: عنصر بيطلع من تحت لما يدخل الشاشة (Reveal)، وقوائم بتتدرج (Stagger).
           المدة ٢٢٠–٤٢٠ms بمنحنى cubic-bezier(.2,.7,.2,1). الماركي بيقف عند التحويم،
           وكل الحركة بتقف تماماً مع prefers-reduced-motion.

@@ -18,7 +18,7 @@ export default function Story() {
               <div className="flex h-full flex-col bg-paper p-8">
                 <span className="num font-display text-d2 font-extrabold text-yellow-400 [text-shadow:2px_2px_0_var(--ci-ink)]">{s.n}</span>
                 <h3 className="mt-4 font-display text-h1 font-extrabold">{s.title}</h3>
-                <p className="mt-3 text-b-1 text-ink-soft">{s.desc}</p>
+                <p className="mt-3 text-b1 text-ink-soft">{s.desc}</p>
               </div>
             </StaggerItem>
           ))}

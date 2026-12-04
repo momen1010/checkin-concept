@@ -3,7 +3,7 @@ export const egp = (n) =>
 
 /** PriceTag — prices are always tabular and LTR-locked inside RTL text. */
 export default function PriceTag({ value, className = '', size = 'md' }) {
-  const sizes = { sm: 'text-b-2', md: 'text-h3', lg: 'text-h1' }
+  const sizes = { sm: 'text-b2', md: 'text-h3', lg: 'text-h1' }
   return (
     <span className={`num inline-flex items-baseline gap-1 font-display font-extrabold ${sizes[size]} ${className}`}>
       {egp(value)}

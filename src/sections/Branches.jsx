@@ -22,12 +22,12 @@ export default function Branches() {
                   </span>
                   <h3 className="font-display text-h2 font-extrabold">{b.name}</h3>
                 </div>
-                <p className="mt-4 text-b-1 text-ink-soft">{b.area}</p>
-                <p className="mt-1 text-b-2 text-ink-mute">
+                <p className="mt-4 text-b1 text-ink-soft">{b.area}</p>
+                <p className="mt-1 text-b2 text-ink-mute">
                   <span className="font-semibold text-ink">المواعيد: </span>
                   <span className="num">{b.hours}</span>
                 </p>
-                <span className="mt-5 inline-flex w-fit items-center gap-1.5 text-b-2 font-semibold text-red-600">
+                <span className="mt-5 inline-flex w-fit items-center gap-1.5 text-b2 font-semibold text-red-600">
                   شوف على الخريطة
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M18 13v6H6V6h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
                 </span>

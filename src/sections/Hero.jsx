@@ -42,7 +42,7 @@ export default function Hero() {
 
           <motion.p
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.16, ease }}
-            className="mt-6 max-w-md text-b-1 text-ink-soft"
+            className="mt-6 max-w-md text-b1 text-ink-soft"
           >
             فراخ متبلة ١٢ ساعة ومحمرة على دفعتين. قشرة هشة، قلب طري،
             وصوصات بيت الصنع. دي مش وجبة، دي عادة.
@@ -63,11 +63,11 @@ export default function Hero() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 0.36 }}
             className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3"
           >
-            <div><span className="num font-display text-h1 font-extrabold text-red-600">١٢</span><span className="block text-b-2 text-ink-mute">ساعة تتبيلة</span></div>
+            <div><span className="num font-display text-h1 font-extrabold text-red-600">١٢</span><span className="block text-b2 text-ink-mute">ساعة تتبيلة</span></div>
             <div className="h-9 w-px bg-line" aria-hidden />
-            <div><span className="num font-display text-h1 font-extrabold text-red-600">٢×</span><span className="block text-b-2 text-ink-mute">تحمير مزدوج</span></div>
+            <div><span className="num font-display text-h1 font-extrabold text-red-600">٢×</span><span className="block text-b2 text-ink-mute">تحمير مزدوج</span></div>
             <div className="h-9 w-px bg-line" aria-hidden />
-            <div><span className="num font-display text-h1 font-extrabold text-red-600">٣٨K</span><span className="block text-b-2 text-ink-mute">متابع بيحبوا القرمشة</span></div>
+            <div><span className="num font-display text-h1 font-extrabold text-red-600">٣٨K</span><span className="block text-b2 text-ink-mute">متابع بيحبوا القرمشة</span></div>
           </motion.div>
         </div>
 
@@ -87,7 +87,7 @@ export default function Hero() {
           >
             <img src={bucket.img} alt="" className="h-14 w-14 rounded-md object-cover" />
             <div>
-              <div className="font-display text-b-1 font-bold">{bucket.name}</div>
+              <div className="font-display text-b1 font-bold">{bucket.name}</div>
               <div className="flex items-center gap-2">
                 <PriceTag value={bucket.price} size="sm" />
                 <Badge tone="yellow">الأكثر طلباً</Badge>

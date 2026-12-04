@@ -14,7 +14,7 @@ export default function SignatureRail() {
             lead="ست أطباق الناس بترجع لها. اسحب وشوفهم كلهم، واضغط أضف لو حابب تجرب الطلب."
           />
           <div className="hidden shrink-0 items-center gap-2 pb-2 text-ink-mute sm:flex" aria-hidden>
-            <span className="text-b-2">اسحب</span>
+            <span className="text-b2">اسحب</span>
             <svg width="30" height="12" viewBox="0 0 30 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M28 6H3M8 1L3 6l5 5"/></svg>
           </div>
         </div>

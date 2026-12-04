@@ -27,10 +27,13 @@
 
 | Token | الحجم | الاستخدام |
 |---|---|---|
-| `--ci-text-display` | clamp(3rem, 8vw, 6.5rem) | العنوان العملاق (Hero) |
-| `--ci-text-d1` | clamp(2.2rem, 5vw, 4rem) | عناوين سكاشن |
-| `--ci-text-d2` | clamp(1.6rem, 3vw, 2.4rem) | عناوين فرعية |
-| `--ci-text-lg` / `md` / `sm` | 1.25 / 1 / 0.875rem | نصوص |
+| `--ci-text-d1` | clamp(3.25rem, 9vw, 7.5rem) | عنوان الـ Hero |
+| `--ci-text-d2` | clamp(2.5rem, 6vw, 4.5rem) | عناوين سكاشن |
+| `--ci-text-d3` | clamp(1.75rem, 3.6vw, 2.75rem) | عناوين فرعية |
+| `--ci-text-h1` / `h2` / `h3` | 2rem / 1.5rem / 1.125rem (fluid) | عناوين صغيرة |
+| `--ci-text-b1` / `b2` / `cap` | 1.0625 / 0.9375 / 0.75rem | نصوص |
+
+كلاسات Tailwind: `text-d1`, `text-d2`, `text-h1`, `text-b1`, `text-cap`...
 
 - Display: **Baloo Bhaijaan 2** (عربي هندسي مرح)
 - Body: **Rubik** (عربي + لاتيني)

@@ -27,7 +27,7 @@ export default function ComboSection() {
                 </div>
                 <div className="flex flex-1 flex-col p-6">
                   <h3 className="font-display text-h1 font-extrabold">{c.name}</h3>
-                  <p className="mt-2 flex-1 text-b-1 text-cream/75">{c.desc}</p>
+                  <p className="mt-2 flex-1 text-b1 text-cream/75">{c.desc}</p>
                   <div className="mt-5 flex items-center justify-between">
                     <PriceTag value={c.price} size="lg" className="text-yellow-400" />
                     <Button to="/menu" variant="yellow" size="sm">اطلب الكومبو</Button>

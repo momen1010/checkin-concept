@@ -38,7 +38,7 @@ export default function Header() {
   }, [])
 
   const itemCls = ({ isActive }) =>
-    `link-underline px-1 py-2 font-display text-b-1 font-bold ${isActive ? 'text-red-600' : 'text-ink-soft hover:text-ink'}`
+    `link-underline px-1 py-2 font-display text-b1 font-bold ${isActive ? 'text-red-600' : 'text-ink-soft hover:text-ink'}`
 
   return (
     <header className={`sticky top-0 z-40 border-b bg-cream/95 backdrop-blur transition-all duration-2 ${scrolled ? 'border-line shadow-sm' : 'border-transparent'}`}>

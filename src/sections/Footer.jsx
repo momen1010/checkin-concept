@@ -9,17 +9,17 @@ export default function Footer() {
         <div className="grid gap-10 md:grid-cols-3">
           <div>
             <Wordmark onDark />
-            <p className="mt-4 max-w-xs text-b-2 text-cream/60">
+            <p className="mt-4 max-w-xs text-b2 text-cream/60">
               فرايد تشيكن بيتعمل صح: تتبيلة ١٢ ساعة، تحمير مزدوج، وصوصات بيت الصنع.
             </p>
           </div>
-          <nav aria-label="لينكات سريعة" className="flex flex-col gap-2 text-b-1">
+          <nav aria-label="لينكات سريعة" className="flex flex-col gap-2 text-b1">
             <span className="mb-1 text-cap font-semibold uppercase tracking-[0.18em] text-yellow-400">روابط</span>
             <Link to="/" className="link-underline w-fit text-cream/80 hover:text-cream">الرئيسية</Link>
             <Link to="/menu" className="link-underline w-fit text-cream/80 hover:text-cream">المنيو</Link>
             <Link to="/design" className="link-underline w-fit text-cream/80 hover:text-cream">نظام التصميم</Link>
           </nav>
-          <div className="text-b-2 text-cream/60">
+          <div className="text-b2 text-cream/60">
             <span className="mb-2 block text-cap font-semibold uppercase tracking-[0.18em] text-yellow-400">عن المشروع</span>
             <p>
               نموذج تصميمي (Concept) معمول كعرض للمطعم. الصور أصلية مولّدة للمشروع،

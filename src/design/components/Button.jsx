@@ -10,8 +10,8 @@ const base =
   'transition-all duration-2 ease-std select-none disabled:opacity-40 disabled:pointer-events-none'
 
 const sizes = {
-  sm: 'h-10 px-4 text-b-2 rounded-pill',
-  md: 'h-12 px-6 text-b-1 rounded-pill',
+  sm: 'h-10 px-4 text-b2 rounded-pill',
+  md: 'h-12 px-6 text-b1 rounded-pill',
   lg: 'h-14 px-8 text-h3 rounded-pill',
 }
 

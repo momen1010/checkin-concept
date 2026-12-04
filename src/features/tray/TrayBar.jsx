@@ -32,7 +32,7 @@ export default function TrayBar() {
             </span>
             <span className="flex items-center gap-3">
               <PriceTag value={total} size="sm" className="text-yellow-400" />
-              <span className="rounded-pill bg-yellow-400 px-3 py-1 font-display text-b-2 font-bold text-ink">أكمل الطلب</span>
+              <span className="rounded-pill bg-yellow-400 px-3 py-1 font-display text-b2 font-bold text-ink">أكمل الطلب</span>
             </span>
           </button>
         </motion.div>

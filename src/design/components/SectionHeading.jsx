@@ -22,7 +22,7 @@ export default function SectionHeading({
       </div>
       <h2 className={`mt-4 text-d3 text-balance ${dark ? 'text-cream' : 'text-ink'}`}>{title}</h2>
       {lead && (
-        <p className={`mt-4 max-w-xl text-b-1 text-pretty ${dark ? 'text-cream/75' : 'text-ink-soft'} ${align === 'center' ? 'mx-auto' : ''}`}>
+        <p className={`mt-4 max-w-xl text-b1 text-pretty ${dark ? 'text-cream/75' : 'text-ink-soft'} ${align === 'center' ? 'mx-auto' : ''}`}>
           {lead}
         </p>
       )}
