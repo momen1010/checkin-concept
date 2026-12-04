@@ -2,7 +2,7 @@ import Hero from '@/sections/Hero.jsx'
 import Ticker from '@/sections/Ticker.jsx'
 import SignatureRail from '@/sections/SignatureRail.jsx'
 import MenuBoard from '@/sections/MenuBoard.jsx'
-import ComboSection from '@/sections/ComboSection.jsx'
+import OffersSection from '@/sections/OffersSection.jsx'
 import Story from '@/sections/Story.jsx'
 import Gallery from '@/sections/Gallery.jsx'
 import Branches from '@/sections/Branches.jsx'
@@ -15,7 +15,7 @@ export default function Home() {
       <Ticker />
       <SignatureRail />
       <MenuBoard />
-      <ComboSection />
+      <OffersSection />
       <Story />
       <Gallery />
       <Branches />

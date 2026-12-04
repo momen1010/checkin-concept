@@ -2,13 +2,33 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import PriceTag, { egp } from '@/design/components/PriceTag.jsx'
 import Button from '@/design/components/Button.jsx'
+import { db } from '@/lib/firebase.js'
 import { useTray } from './TrayContext.jsx'
 
 /** TrayPanel — the slide-over order summary. Demo only: no real checkout. */
 export default function TrayPanel() {
   const { open, setOpen, list, total, add, dec, remove, clear } = useTray()
   const [copied, setCopied] = useState(false)
+  const [orderState, setOrderState] = useState({ status: 'idle', id: null })
   const closeBtn = useRef(null)
+
+  // Demo order: writes the tray to Firestore `orders` when Firebase is connected.
+  const sendOrder = async () => {
+    if (!db || orderState.status === 'sending') return
+    setOrderState({ status: 'sending', id: null })
+    try {
+      const { collection, addDoc, serverTimestamp } = await import('firebase/firestore')
+      const ref = await addDoc(collection(db, 'orders'), {
+        lines: list.map(({ item, qty }) => ({ id: item.id, name: item.name, price: item.price, qty })),
+        total,
+        demo: true,
+        createdAt: serverTimestamp(),
+      })
+      setOrderState({ status: 'sent', id: ref.id })
+    } catch {
+      setOrderState({ status: 'error', id: null })
+    }
+  }
 
   useEffect(() => {
     if (!open) return undefined
@@ -61,7 +81,9 @@ export default function TrayPanel() {
             <div className="flex-1 overflow-y-auto px-5 py-4">
               {list.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
-                  <span className="text-4xl" aria-hidden>🍗</span>
+                  <span aria-hidden>
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="text-ink-mute"><path d="M4 12h16a8 8 0 0 1-16 0Z"/><path d="M7 12a5 5 0 0 1 10 0"/><path d="M12 7V5"/><path d="M10 4h4"/></svg>
+                  </span>
                   <p className="text-b1 text-ink-soft">الطلب فاضي. ضيف حاجة مقرمشة من المنيو.</p>
                   <Button variant="outline" size="sm" onClick={() => setOpen(false)}>ارجع للمنيو</Button>
                 </div>
@@ -95,11 +117,32 @@ export default function TrayPanel() {
                   <PriceTag value={total} size="lg" />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <Button variant="yellow" onClick={copyOrder}>{copied ? 'اتنسخ ✓' : 'انسخ الطلب'}</Button>
+                  {db ? (
+                    <Button variant="yellow" onClick={sendOrder} disabled={orderState.status === 'sending'}>
+                      {orderState.status === 'sending' ? 'بيتبعت…' : 'ابعت الطلب (تجريبي)'}
+                    </Button>
+                  ) : (
+                    <Button variant="yellow" onClick={copyOrder}>{copied ? 'اتنسخ ✓' : 'انسخ الطلب'}</Button>
+                  )}
                   <Button variant="ghost" size="md" onClick={clear} className="border border-line">فضّي الطلب</Button>
                 </div>
+                {db && (
+                  <button type="button" onClick={copyOrder} className="mt-2 w-full text-center text-cap font-semibold text-ink-mute underline decoration-dotted underline-offset-4 hover:text-ink">
+                    {copied ? 'اتنسخ ✓' : 'أو انسخ الطلب نص'}
+                  </button>
+                )}
+                {orderState.status === 'sent' && (
+                  <p className="mt-3 rounded-md border border-green-700/30 bg-green-50 px-3 py-2 text-center text-b2 font-semibold text-green-800" role="status">
+                    وصل الطلب التجريبي للسيستم. رقم الأوردر: <span className="num">{orderState.id.slice(0, 6)}</span>
+                  </p>
+                )}
+                {orderState.status === 'error' && (
+                  <p className="mt-3 text-center text-cap font-semibold text-red-600" role="alert">
+                    الطلب ما وصلش — جرّب تاني.
+                  </p>
+                )}
                 <p className="mt-3 text-center text-cap text-ink-mute">
-                  موقع تجريبي (Concept) — الطلب هنا للعرض فقط، مش بيتبعت للمطعم.
+                  موقع تجريبي (Concept) — الطلب بيتسجل كعرض فقط، مش بيتنفذ في المطعم.
                 </p>
               </div>
             )}

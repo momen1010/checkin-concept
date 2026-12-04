@@ -1,4 +1,5 @@
-import { motion } from 'framer-motion'
+import { useRef } from 'react'
+import { motion, useScroll, useTransform } from 'framer-motion'
 import Button from '@/design/components/Button.jsx'
 import Badge from '@/design/components/Badge.jsx'
 import PriceTag from '@/design/components/PriceTag.jsx'
@@ -15,6 +16,9 @@ const ease = [0.2, 0.7, 0.2, 1]
  */
 export default function Hero() {
   const { add } = useTray()
+  const photoRef = useRef(null)
+  const { scrollYProgress } = useScroll({ target: photoRef, offset: ['start end', 'end start'] })
+  const parallaxY = useTransform(scrollYProgress, [0, 1], ['-6%', '6%'])
   return (
     <section className="relative overflow-hidden">
       {/* giant red disc behind the photo side */}
@@ -73,11 +77,16 @@ export default function Hero() {
 
         {/* Photo block */}
         <motion.div
+          ref={photoRef}
           initial={{ opacity: 0, scale: 0.96, y: 24 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.12, ease }}
           className="relative lg:col-span-6"
         >
           <div className="relative overflow-hidden rounded-xl border border-line shadow-lg">
-            <img src="/images/hero-combo.webp" alt="باكيت فراخ مقرمشة مع برجر ولودد فرايز" className="aspect-[16/10] w-full object-cover" />
+            <motion.img
+              src="/images/hero-combo.webp" alt="باكيت فراخ مقرمشة مع برجر ولودد فرايز"
+              style={{ y: parallaxY, scale: 1.14 }}
+              className="aspect-[16/10] w-full object-cover"
+            />
           </div>
 
           {/* floating product card */}

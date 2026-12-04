@@ -1,6 +1,8 @@
 /**
  * Demo menu for the Check-In concept site.
  * Prices are illustrative EGP placeholders, not the restaurant's real menu.
+ * When the site is connected to Firebase, the menu loads from Firestore
+ * collection `menu` and this file is the offline fallback.
  */
 export const categories = [
   { id: 'chicken', name: 'الفراخ المقلية' },
@@ -31,13 +33,22 @@ export const items = [
     signature: true,
   },
   {
-    id: 'wrap-spicy',
-    cat: 'sandwiches',
-    name: 'راب كرسبي حراق',
-    desc: 'فراخ مقرمشة ملفوفة مع خس ومخلل وصوص الحبق الحار.',
-    price: 105,
-    img: '/images/item-wrap.webp',
+    id: 'wings-6',
+    cat: 'chicken',
+    name: 'وينجز حراق × ٦',
+    desc: 'أجنحة مقرمشة متقلبة في صوص حراق لامع، مع رانش بيت الصنع.',
+    price: 145,
+    img: '/images/item-wings.webp',
+    spicy: true,
     signature: true,
+  },
+  {
+    id: 'rice-box',
+    cat: 'chicken',
+    name: 'رايس بوكس كرسبي',
+    desc: 'رز متبل أصفر فوقيه قطعتين كرسبي وصوص أبيض. وجبة كاملة في بوكس.',
+    price: 150,
+    img: '/images/item-ricebox.webp',
   },
   {
     id: 'burger-crisp',
@@ -50,13 +61,21 @@ export const items = [
     signature: true,
   },
   {
-    id: 'fries-loaded',
-    cat: 'sides',
-    name: 'لودد فرايز',
-    desc: 'فرايز مغطاة بجبنة شيدر ذايبة وقطع فراخ مقرمشة وجبنة هالبينو.',
-    price: 95,
-    img: '/images/item-fries.webp',
-    badge: 'جديد',
+    id: 'burger-double',
+    cat: 'burgers',
+    name: 'برجر كرسبي دبل',
+    desc: 'قطعتين صدر كرسبي فوق بعض، جبنة شيدر ذايبة، مخلل وصوص مدخن.',
+    price: 215,
+    img: '/images/item-burger-double.webp',
+  },
+  {
+    id: 'wrap-spicy',
+    cat: 'sandwiches',
+    name: 'راب كرسبي حراق',
+    desc: 'فراخ مقرمشة ملفوفة مع خس ومخلل وصوص الحبق الحار.',
+    price: 105,
+    img: '/images/item-wrap.webp',
+    spicy: true,
     signature: true,
   },
   {
@@ -69,12 +88,47 @@ export const items = [
     signature: true,
   },
   {
+    id: 'fries-loaded',
+    cat: 'sides',
+    name: 'لودد فرايز',
+    desc: 'فرايز مغطاة بجبنة شيدر ذايبة وقطع فراخ مقرمشة وهالبينو.',
+    price: 95,
+    img: '/images/item-fries.webp',
+    badge: 'جديد',
+    spicy: true,
+    signature: true,
+  },
+  {
+    id: 'fries-classic',
+    cat: 'sides',
+    name: 'فرايز كلاسيك',
+    desc: 'فرايز ذهبية بملح البحر، بتتحمر على دفعتين زي الفراخ بالظبط.',
+    price: 45,
+    img: '/images/item-fries-classic.webp',
+  },
+  {
+    id: 'coleslaw',
+    cat: 'sides',
+    name: 'كول سلو البيت',
+    desc: 'كرنب وجزر طازة بصوص كريمي خفيف، بيهدّي الحراق على مزاجك.',
+    price: 35,
+    img: '/images/item-coleslaw.webp',
+  },
+  {
     id: 'shake-vanilla',
     cat: 'drinks',
     name: 'ميلك شيك فانيليا',
     desc: 'سايكل فانيليا ثقيل مع كريمة مخفوقة فوقها.',
     price: 75,
     img: '/images/item-shake.webp',
+  },
+  {
+    id: 'soda',
+    cat: 'drinks',
+    name: 'مشروب غازي',
+    desc: 'كوب مثلج من اختيارك، مع الفرايز بيبقى لازم.',
+    price: 30,
+    img: '/images/item-soda.webp',
   },
 ]
 
@@ -93,30 +147,85 @@ export const heroSlides = [
   },
 ]
 
-export const combos = [
-  {
-    id: 'combo-family',
-    name: 'عيلة تشك-إن',
-    desc: '١٢ قطعة فراخ + لودد فرايز كبيرة + ٢ ساندوتش كرسبي + ٤ مشروبات. تكفي ٤ أفراد بجد.',
-    price: 640,
-    img: '/images/table-spread.webp',
-    tag: 'وفّر ١٢٠ ج',
-  },
-  {
-    id: 'combo-duo',
-    name: 'ثنائي البطولات',
-    desc: '٢ برجر كرسبي + فرايز لودد + ٢ ميلك شيك. لليوم اللي محتاج تعوض نفسك.',
-    price: 420,
-    img: '/images/hero-combo.webp',
-    tag: 'وفّر ٧٥ ج',
-  },
-]
+export const offers = {
+  crunch: [
+    {
+      id: 'offer-crunch-1', n: '١', name: 'عرض القرمشة ١',
+      desc: '٤ قطع فراخ مقرمشة + فرايز كلاسيك + مشروب غازي.',
+      price: 210, img: '/images/item-bucket.webp', spicy: false,
+    },
+    {
+      id: 'offer-crunch-2', n: '٢', name: 'عرض القرمشة ٢',
+      desc: '٦ قطع فراخ + لودد فرايز + ٢ مشروب غازي.',
+      price: 330, img: '/images/item-fries.webp', spicy: true,
+    },
+    {
+      id: 'offer-crunch-3', n: '٣', name: 'عرض القرمشة ٣',
+      desc: '٨ قطع فراخ + فرايز كبيرة + كول سلو + ٢ مشروب.',
+      price: 420, img: '/images/item-bucket.webp', spicy: false,
+    },
+    {
+      id: 'offer-crunch-4', n: '٤', name: 'عرض القرمشة ٤',
+      desc: '١٢ قطعة فراخ + ٢ فرايز كبيرة + ٤ مشروبات. عيلة كاملة.',
+      price: 640, img: '/images/table-spread.webp', spicy: false,
+    },
+    {
+      id: 'offer-crunch-5', n: '٥', name: 'عرض القرمشة ٥',
+      desc: '١٢ وينجز حراق + فرايز كلاسيك كبيرة + ٢ مشروب + رانش زيادة.',
+      price: 330, img: '/images/item-wings.webp', spicy: true,
+    },
+  ],
+  saytara: [
+    {
+      id: 'offer-saytara-1', n: '١', name: 'عرض السيطرة ١',
+      desc: 'برجر كرسبي كلاسيك + فرايز + مشروب.',
+      price: 185, img: '/images/item-burger.webp', spicy: false,
+    },
+    {
+      id: 'offer-saytara-2', n: '٢', name: 'عرض السيطرة ٢',
+      desc: 'راب كرسبي حراق + فرايز + مشروب.',
+      price: 150, img: '/images/item-wrap.webp', spicy: true,
+    },
+    {
+      id: 'offer-saytara-3', n: '٣', name: 'عرض السيطرة ٣',
+      desc: 'ساندوتش سوب كرسبي + فرايز + مشروب.',
+      price: 160, img: '/images/item-sandwich.webp', spicy: false,
+    },
+    {
+      id: 'offer-saytara-4', n: '٤', name: 'عرض السيطرة ٤',
+      desc: 'برجر كرسبي دبل + فرايز لودد + مشروب.',
+      price: 260, img: '/images/item-burger-double.webp', spicy: false,
+    },
+    {
+      id: 'offer-saytara-5', n: '٥', name: 'عرض السيطرة ٥',
+      desc: '٢ برجر كلاسيك + ٢ فرايز + ٢ مشروب.',
+      price: 340, img: '/images/item-burger.webp', spicy: false,
+    },
+    {
+      id: 'offer-saytara-6', n: '٦', name: 'عرض السيطرة ٦',
+      desc: 'راب حراق + سوب كرسبي + فرايز كبيرة + ٢ مشروب.',
+      price: 310, img: '/images/item-wrap.webp', spicy: true,
+    },
+    {
+      id: 'offer-saytara-7', n: '٧', name: 'عرض السيطرة ٧',
+      desc: 'رايس بوكس كرسبي + ساندوتش سوب + مشروب.',
+      price: 240, img: '/images/item-ricebox.webp', spicy: false,
+    },
+  ],
+}
+
+// kept for backward-compat imports
+export const combos = offers.crunch
+
 
 export const gallery = [
   { img: '/images/table-spread.webp', alt: 'صينية تشك-إن كاملة على الترابيزة', span: 'wide' },
   { img: '/images/item-bucket.webp', alt: 'باكيت فراخ مقرمشة', span: 'tall' },
   { img: '/images/item-fries.webp', alt: 'لودد فرايز بالجبنة', span: 'tall' },
   { img: '/images/item-wrap.webp', alt: 'راب كرسبي مقطوع نصين', span: 'tall' },
+  { img: '/images/item-wings.webp', alt: 'وينجز بالصوص الحراق', span: 'wide' },
+  { img: '/images/item-burger-double.webp', alt: 'برجر كرسبي دبل', span: 'tall' },
+  { img: '/images/item-ricebox.webp', alt: 'رايس بوكس كرسبي', span: 'tall' },
 ]
 
 export const ticker = ['فراخ طازة كل يوم', 'خلطة سرية', 'تتبيلة ١٢ ساعة', 'زيت نظيف دايماً', 'قرمشة حقيقية', 'صوصات بيت الصنع']
@@ -128,7 +237,28 @@ export const steps = [
 ]
 
 export const branches = [
-  { name: 'الفرع الرئيسي', area: 'شارع الثورة، مصر الجديدة', hours: '١٢ ظهراً – ٢ صباحاً', map: '#' },
-  { name: 'فرع مدينة نصر', area: 'عباس العقاد، مدينة نصر', hours: '١٢ ظهراً – ٢ صباحاً', map: '#' },
-  { name: 'فرع التجمع', area: 'التسعين الشمالي، التجمع الخامس', hours: '١٢ ظهراً – ٣ صباحاً', map: '#' },
+  {
+    name: 'الفرع الرئيسي',
+    area: 'شارع الثورة، مصر الجديدة',
+    hours: '١٢ ظهراً – ٢ صباحاً',
+    phone: '01100000001',
+    services: ['دليفري', 'استلام من الفرع'],
+    map: '#',
+  },
+  {
+    name: 'فرع مدينة نصر',
+    area: 'عباس العقاد، مدينة نصر',
+    hours: '١٢ ظهراً – ٢ صباحاً',
+    phone: '01100000002',
+    services: ['دليفري', 'استلام من الفرع'],
+    map: '#',
+  },
+  {
+    name: 'فرع التجمع',
+    area: 'التسعين الشمالي، التجمع الخامس',
+    hours: '١٢ ظهراً – ٣ صباحاً',
+    phone: '01100000003',
+    services: ['دليفري', 'سفرة داخل الفرع'],
+    map: '#',
+  },
 ]
