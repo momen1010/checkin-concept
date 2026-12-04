@@ -1,0 +1,91 @@
+/* ============================================================
+   CHECK-IN DESIGN SYSTEM — tokens v1.0
+   Every colour, size, radius, shadow and motion value on the site
+   comes from this file. Nothing downstream hardcodes a raw value.
+   ============================================================ */
+
+:root {
+  /* --- Colour: brand red -----------------------------------
+     Sampled from the brand's own artwork: the page banner panel
+     reads #B61115, the logo disc #BA0106. We keep a 4-step ramp
+     so dark sections, buttons and hover states stay in family. */
+  --ci-red-900: #6E0509;
+  --ci-red-700: #8A0B0F;
+  --ci-red-600: #B61115; /* primary */
+  --ci-red-500: #D8161F; /* hover / accent */
+
+  /* --- Colour: accent yellow -------------------------------
+     Sampled from the "Order Now" type in the banner: #FFF123. */
+  --ci-yellow-500: #EFD100;
+  --ci-yellow-400: #FFF123;
+  --ci-yellow-200: #FFF7B8;
+
+  /* --- Colour: neutrals (warm, never pure grey) ------------ */
+  --ci-cream: #FFF7EE; /* page canvas */
+  --ci-paper: #FFFFFF; /* cards */
+  --ci-ink: #14100E;   /* text */
+  --ci-ink-soft: #4A3F39;
+  --ci-ink-mute: #8A7A70;
+  --ci-line: #E9DDD2;
+
+  /* --- Typography ------------------------------------------
+     Display: Baloo Bhaijaan 2 (Arabic + Latin, heavy + rounded).
+     Body: Rubik (Arabic + Latin, neutral). Fluid where it matters. */
+  --ci-text-d1: clamp(3.25rem, 9vw, 7.5rem);   /* hero */
+  --ci-text-d2: clamp(2.5rem, 6vw, 4.5rem);    /* section statement */
+  --ci-text-d3: clamp(1.75rem, 3.6vw, 2.75rem);/* sub-headline */
+  --ci-text-h1: clamp(1.5rem, 2.6vw, 2rem);
+  --ci-text-h2: clamp(1.25rem, 2vw, 1.5rem);
+  --ci-text-h3: 1.125rem;
+  --ci-text-b1: 1.0625rem;
+  --ci-text-b2: 0.9375rem;
+  --ci-text-cap: 0.75rem;
+
+  /* --- Spacing: 4px base ----------------------------------- */
+  --ci-space-1: 0.25rem;
+  --ci-space-2: 0.5rem;
+  --ci-space-3: 0.75rem;
+  --ci-space-4: 1rem;
+  --ci-space-6: 1.5rem;
+  --ci-space-8: 2rem;
+  --ci-space-12: 3rem;
+  --ci-space-16: 4rem;
+  --ci-space-24: 6rem;
+  --ci-space-section: clamp(4.5rem, 9vw, 8rem); /* vertical rhythm between sections */
+  --ci-space-band: clamp(2.5rem, 5vw, 4rem);
+
+  /* --- Radii ----------------------------------------------- */
+  --ci-radius-xs: 6px;
+  --ci-radius-sm: 10px;
+  --ci-radius-md: 16px;
+  --ci-radius-lg: 24px;
+  --ci-radius-xl: 36px;
+  --ci-radius-pill: 999px;
+
+  /* --- Elevation ------------------------------------------- */
+  --ci-shadow-sm: 0 1px 2px rgba(20, 16, 14, 0.06);
+  --ci-shadow-md: 0 10px 28px -14px rgba(20, 16, 14, 0.28);
+  --ci-shadow-lg: 0 32px 70px -30px rgba(20, 16, 14, 0.38);
+  --ci-shadow-sticker: 6px 6px 0 var(--ci-ink);
+  --ci-shadow-inset: inset 0 0 0 1px var(--ci-line);
+
+  /* --- Motion ---------------------------------------------- */
+  --ci-dur-1: 120ms;
+  --ci-dur-2: 220ms;
+  --ci-dur-3: 420ms;
+  --ci-ease-std: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ci-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* --- Layout ---------------------------------------------- */
+  --ci-shell: 76rem; /* 1216px content width */
+  --ci-gutter: clamp(1rem, 4vw, 2.5rem);
+  --ci-header: 4.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ci-dur-1: 0ms;
+    --ci-dur-2: 0ms;
+    --ci-dur-3: 0ms;
+  }
+}

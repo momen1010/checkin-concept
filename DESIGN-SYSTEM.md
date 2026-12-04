@@ -1,0 +1,85 @@
+# Check-In Design System — v1.0
+
+نظام التصميم اللي مبني عليه الموقع. كل قيمة فيه قابلة لإعادة الاستخدام في أي مشروع مطعم تاني: بدّل قيم التوكنز والمحتوى، واطلع موقع جديد في ساعات بدل أيام.
+
+## 1) Design Tokens
+
+كل التوكنز معرّفة مرة واحدة في `src/design/tokens.css` كـ CSS Custom Properties، ومطابقتها في `src/design/tokens.js` للاستخدام من JS. Tailwind نفسه مش فيه أي قيم ثابتة — كل سكيل (ألوان/خطوط/مسافات/ردياس/ظل) بيقرأ من التوكنز، فتغيير سطر واحد يقلب الموقع كله.
+
+### الألوان
+
+| Token | Value | الاستخدام |
+|---|---|---|
+| `--ci-cream` | `#FFF7EE` | خلفية الصفحة (الـ canvas) |
+| `--ci-red-500` | `#D8161F` | حالة hover |
+| `--ci-red-600` | `#B61115` | **اللون الأساسي** — أزرار وروابط فعالة |
+| `--ci-red-700` | `#8A0B0F` | أشرطة ملونة (ticker) |
+| `--ci-red-900` | `#6E0509` | خلفيات داكنة |
+| `--ci-yellow-200` | `#FFF7B8` | تلوين خفيف (chips) |
+| `--ci-yellow-400` | `#FFF123` | ستيكر وهوايلايت |
+| `--ci-yellow-500` | `#EFD100` | نص فاتح على الأحمر |
+| `--ci-ink` | `#1C1710` | النص الرئيسي |
+| `--ci-ink-soft` | `#5C5348` | نص ثانوي |
+
+الأحمر والأصفر متسحوبين من هوية المطعم الأصلية (البنر واللوجو).
+
+### الخطوط (Type Scale — fluid)
+
+| Token | الحجم | الاستخدام |
+|---|---|---|
+| `--ci-text-display` | clamp(3rem, 8vw, 6.5rem) | العنوان العملاق (Hero) |
+| `--ci-text-d1` | clamp(2.2rem, 5vw, 4rem) | عناوين سكاشن |
+| `--ci-text-d2` | clamp(1.6rem, 3vw, 2.4rem) | عناوين فرعية |
+| `--ci-text-lg` / `md` / `sm` | 1.25 / 1 / 0.875rem | نصوص |
+
+- Display: **Baloo Bhaijaan 2** (عربي هندسي مرح)
+- Body: **Rubik** (عربي + لاتيني)
+- كل الأرقام بـ `font-feature-settings: "locl"` علشان تطلع أرقام عربية مشرقية (١٢٣).
+
+### المسافات
+
+سكيل 4px أساسي: `--ci-space-1` (4px) لحد `--ci-space-24` (96px). Sections بتستخدم `--ci-space-section` (clamp(4rem, 10vw, 8rem)).
+
+### Radii & Shadows
+
+- `--ci-radius-sm/md/lg/pill`: 8 / 16 / 28 / 9999px
+- `--ci-shadow-card`: ظل ناعم للكروت
+- `--ci-shadow-sticker`: ظل حاد مائل (offset ink) — هوية الستايل بتاع الستيكرز
+
+## 2) Components
+
+كلها في `src/components/`. معمولة composition-first وبتاخد كلاسات زيادة من برا.
+
+| المكوّن | الوظيفة |
+|---|---|
+| `Button` | variants: `primary` (أحمر) / `yellow` (ستيكر) / `ghost` (حدود) / `dark`. sizes: sm/md/lg |
+| `Badge` | ستيكر تاج ("الأكثر طلباً"، "جديد") — أصفر بظل حاد |
+| `SectionHeading` | eyebrow + عنوان + وصف، محاذاة start/center |
+| `PriceTag` | سعر بعملة ج.م، شكل pill |
+| `Stat` | رقم كبير + ليبل (شريط الأرقام) |
+| `Marquee` | شريط متحرك (ticker) |
+| `Tabs` | تبويبات المنيو |
+| `MenuItemCard` | كارت صنف: صورة + اسم + وصف + سعر + زر "أضف"، mode `row`/`grid` |
+| `Reveal` / `Stagger` | غلاف motion (framer-motion) لدخول العناصر |
+| `Tray*` (`TrayContext/TrayBar/TrayPanel`) | سلة طلبات تجريبية — من غير checkout حقيقي، بزر "انسخ الطلب" |
+
+## 3) الأنماط (Patterns)
+
+- **ستيكر**: عنصر أصفر بحدود ink وظل حاد مائل، أحياناً بزاوية `-rotate-2`. بيتطبق بـ `shadow-sticker`.
+- **Sections**: كل سكشن `py-section` + `mx-auto max-w-7xl px-4`.
+- **RTL**: الموقع RTL بالكامل (`dir="rtl"`) — أي margin/padding direction بتتظبط بـ Tailwind logical أو بـ flex/grid.
+- **الحركة**: دخول fade+rise خفيف، reduced-motion محترم.
+
+## 4) إزاي تبني عميل جديد بسرعة
+
+1. انسخ المشروع.
+2. بدّل قيم `tokens.css` (ألوان العلامة الجديدة).
+3. بدّل المحتوى في `src/data/menu.js` ونصوص السكاشن.
+4. بدّل الصور في `public/images/`.
+5. Build → Deploy. مفيش تعديل في أي كومبوننت.
+
+## 5) ملاحظات
+
+- كل الصور AI-generated أصلية للمشروع ده — مفيش صور مسحوبة من المطعم.
+- الأسعار في المنيو استرشادية وليها disclaimer واضح.
+- `index.html` عليه `noindex` — نسخة عرض تجريبية مش رسمية.
