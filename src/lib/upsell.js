@@ -101,6 +101,13 @@ export function pickUpsells(list, menu, limit = 4) {
       return true
     })
     .sort((a, b) => rankOf(a.tags, bigOrder) - rankOf(b.tags, bigOrder) || (Number(a.item.price) || 0) - (Number(b.item.price) || 0))
-    .slice(0, limit)
-    .map(({ item }) => item)
+    .reduce((out, { item, tags }) => {
+      // one potato / one slaw / one bread is enough
+      const group = ['fries', 'coleslaw', 'bread'].find((t) => tags.includes(t))
+      if (group && out.groups.has(group)) return out
+      if (group) out.groups.add(group)
+      if (out.items.length < limit) out.items.push(item)
+      return out
+    }, { items: [], groups: new Set() })
+    .items
 }
