@@ -1,0 +1,26 @@
+/**
+ * Site config — single source of truth for what's real vs placeholder.
+ * PLACEHOLDER values must be replaced with the restaurant's real data
+ * before launch (see LAUNCH-CHECKLIST.md). Set demo=true to bring back
+ * the "concept/illustrative" labels everywhere.
+ */
+export const site = {
+  demo: false,
+  name: 'تشك-إن',
+  nameEn: 'Check-In',
+  tagline: 'المعنى الحقيقي #للفرايد-تشيكن',
+  url: 'https://checkin-concept.vercel.app', // PLACEHOLDER until custom domain
+  currency: 'ج.م',
+  // PLACEHOLDER — restaurant's real numbers needed:
+  phone: '01000000000',
+  whatsapp: '201000000000',
+}
+
+/** Order statuses used by the admin dashboard. */
+export const orderStatuses = [
+  { id: 'new', name: 'جديد' },
+  { id: 'preparing', name: 'بيتحضّر' },
+  { id: 'on-way', name: 'في الطريق' },
+  { id: 'done', name: 'اتسلّم' },
+  { id: 'cancelled', name: 'ملغي' },
+]

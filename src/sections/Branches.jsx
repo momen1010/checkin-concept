@@ -11,7 +11,7 @@ export default function Branches() {
         <SectionHeading
           eyebrow="الفروع"
           title="قريبين منك"
-          lead="عناوين وأرقام توضيحية للعرض التجريبي — بتتستبدل ببيانات المطعم الحقيقية عند التسليم."
+          lead="اطلب من أقرب فرع ليك، أو استلم طلبك بنفسك."
         />
         <Stagger className="mt-10 grid gap-4 md:grid-cols-3">
           {branches.map((b) => (

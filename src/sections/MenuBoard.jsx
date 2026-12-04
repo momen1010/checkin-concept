@@ -35,7 +35,7 @@ export default function MenuBoard({ full = false }) {
         <SectionHeading
           eyebrow="المنيو"
           title="اختار قرمشتك"
-          lead="الأسعار استرشادية للعرض التجريبي — مش المنيو الرسمي للمطعم."
+          lead="اختار صنفك، زوّده للطلب، وكمّل أوردرك في دقيقة."
         />
 
         {full && (

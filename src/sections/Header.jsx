@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useTray } from '@/features/tray/TrayContext.jsx'
+import { site } from '@/config/site.js'
 
 const LINKS = [
   { to: '/', label: 'الرئيسية', end: true },
   { to: '/menu', label: 'المنيو' },
-  { to: '/design', label: 'نظام التصميم' },
+  ...(site.demo ? [{ to: '/design', label: 'نظام التصميم' }] : []),
 ]
 
 /** Wordmark — the brand lockup, one component so every page shares it. */

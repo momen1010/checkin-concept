@@ -22,13 +22,12 @@ export default function Footer() {
           <div className="text-b2 text-cream/60">
             <span className="mb-2 block text-cap font-semibold uppercase tracking-[0.18em] text-yellow-400">عن المشروع</span>
             <p>
-              نموذج تصميمي (Concept) معمول كعرض للمطعم. الصور أصلية مولّدة للمشروع،
-              والأسعار والعناوين استرشادية — مش بيانات رسمية للمطعم.
+              فراید تشيكن بجد: متبلة ١٢ ساعة، محمرة على دفعتين، وصوصات بيت الصنع.
             </p>
           </div>
         </div>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-cream/15 pt-6 text-cap text-cream/50">
-          <span>© ٢٠٢٦ تشك-إن — نسخة تجريبية غير رسمية</span>
+          <span>© ٢٠٢٦ تشك-إن — كل الحقوق محفوظة</span>
           <span dir="ltr">CHECK-IN CONCEPT · DESIGN SYSTEM v1.0</span>
         </div>
       </div>

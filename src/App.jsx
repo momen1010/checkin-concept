@@ -9,6 +9,7 @@ import Home from '@/pages/Home.jsx'
 import MenuPage from '@/pages/MenuPage.jsx'
 import DesignSystem from '@/pages/DesignSystem.jsx'
 import NotFound from '@/pages/NotFound.jsx'
+import Admin from '@/pages/Admin.jsx'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -27,6 +28,7 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/menu" element={<MenuPage />} />
             <Route path="/design" element={<DesignSystem />} />
+            <Route path="/admin" element={<Admin />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
