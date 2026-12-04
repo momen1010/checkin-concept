@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import Badge from './Badge.jsx'
 import PriceTag from './PriceTag.jsx'
 import { useTray } from '@/features/tray/TrayContext.jsx'
@@ -8,6 +9,13 @@ import { useTray } from '@/features/tray/TrayContext.jsx'
  */
 export default function MenuItemCard({ item, layout = 'card' }) {
   const { add } = useTray()
+  const [sizeIdx, setSizeIdx] = useState(0)
+  const size = item.sizes?.[sizeIdx]
+  const price = size ? size.price : item.price
+  // tray entry carries the chosen size in its id/name so sizes stay separate lines
+  const eff = size
+    ? { ...item, id: `${item.id}--${size.label}`, name: `${item.name} (${size.label})`, price }
+    : item
 
   if (layout === 'row') {
     return (
@@ -20,9 +28,9 @@ export default function MenuItemCard({ item, layout = 'card' }) {
           </div>
           <p className="mt-0.5 line-clamp-1 text-b2 text-ink-mute">{item.desc}</p>
         </div>
-        <PriceTag value={item.price} size="sm" className="shrink-0 text-ink" />
+        <PriceTag value={price} size="sm" className="shrink-0 text-ink" />
         <button
-          onClick={() => add(item)}
+          onClick={() => add(eff)}
           aria-label={`أضف ${item.name} للطلب`}
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-red-600 text-white shadow-sm transition-all duration-2 ease-std hover:bg-red-500 hover:scale-105 active:scale-95"
         >
@@ -48,10 +56,25 @@ export default function MenuItemCard({ item, layout = 'card' }) {
       <div className="flex flex-1 flex-col p-4">
         <h3 className="font-display text-h3 font-bold">{item.name}</h3>
         <p className="mt-1 line-clamp-2 flex-1 text-b2 text-ink-soft">{item.desc}</p>
+        {item.sizes && (
+          <div className="mt-3 flex flex-wrap gap-1.5" role="radiogroup" aria-label="الحجم">
+            {item.sizes.map((sz, i) => (
+              <button
+                key={sz.label}
+                role="radio"
+                aria-checked={i === sizeIdx}
+                onClick={() => setSizeIdx(i)}
+                className={`rounded-pill border px-3 py-1 text-cap font-bold transition-colors duration-2 ${i === sizeIdx ? 'border-red-600 bg-red-600 text-white' : 'border-line bg-paper text-ink-soft hover:border-ink'}`}
+              >
+                {sz.label}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="mt-4 flex items-center justify-between gap-2">
-          <PriceTag value={item.price} />
+          <PriceTag value={price} />
           <button
-            onClick={() => add(item)}
+            onClick={() => add(eff)}
             className="inline-flex h-10 items-center gap-1.5 rounded-pill bg-red-600 px-4 font-display text-b2 font-bold text-white shadow-sm transition-all duration-2 ease-std hover:bg-red-500 hover:-translate-y-0.5 active:translate-y-0"
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14"/></svg>

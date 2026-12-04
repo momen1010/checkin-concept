@@ -17,6 +17,8 @@ export default function TrayPanel() {
   const [orderState, setOrderState] = useState({ status: 'idle', id: null })
   const [copied, setCopied] = useState(false)
   const closeBtn = useRef(null)
+  const deliveryFee = site.deliveryFee || 0
+  const grandTotal = total + (list.length ? deliveryFee : 0)
 
   useEffect(() => {
     if (!open) return undefined
@@ -32,7 +34,9 @@ export default function TrayPanel() {
   const orderText = () =>
     `طلب من موقع تشك-إن${orderState.id ? ` — رقم ${orderState.id.slice(0, 6)}` : ''}\n` +
     list.map(({ item, qty }) => `• ${item.name} ×${qty} — ${egp(item.price * qty)} ج.م`).join('\n') +
-    `\nالإجمالي: ${egp(total)} ج.م` +
+    `\nالمجموع: ${egp(total)} ج.م` +
+    `\nالتوصيل: ${egp(deliveryFee)} ج.م` +
+    `\nالإجمالي: ${egp(grandTotal)} ج.م` +
     (form.name ? `\nالاسم: ${form.name}` : '') +
     (form.phone ? `\nالموبايل: ${form.phone}` : '') +
     (form.address ? `\nالعنوان: ${form.address}` : '') +
@@ -53,7 +57,9 @@ export default function TrayPanel() {
       const { collection, addDoc, serverTimestamp } = await import('firebase/firestore')
       const ref = await addDoc(collection(db, 'orders'), {
         lines: list.map(({ item, qty }) => ({ id: item.id, name: item.name, price: item.price, qty })),
-        total,
+        subtotal: total,
+        deliveryFee,
+        total: grandTotal,
         customer: { name: form.name.trim(), phone: form.phone.trim(), address: form.address.trim(), notes: form.notes.trim() },
         status: 'new',
         createdAt: serverTimestamp(),
@@ -176,9 +182,19 @@ export default function TrayPanel() {
 
             {list.length > 0 && step !== 'done' && (
               <div className="border-t border-line px-5 py-4">
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="text-b1 text-ink-soft">الإجمالي</span>
-                  <PriceTag value={total} size="lg" />
+                <div className="mb-3 space-y-1">
+                  <div className="flex items-center justify-between text-b2 text-ink-soft">
+                    <span>المجموع</span>
+                    <PriceTag value={total} size="sm" />
+                  </div>
+                  <div className="flex items-center justify-between text-b2 text-ink-soft">
+                    <span>التوصيل</span>
+                    <PriceTag value={deliveryFee} size="sm" />
+                  </div>
+                  <div className="flex items-center justify-between border-t border-line pt-2">
+                    <span className="text-b1 font-bold">الإجمالي</span>
+                    <PriceTag value={grandTotal} size="lg" />
+                  </div>
                 </div>
                 {step === 'cart' ? (
                   <div className="grid grid-cols-2 gap-2">

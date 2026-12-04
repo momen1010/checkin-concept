@@ -5,10 +5,9 @@ import { offers } from '@/data/menu.js'
 import { useTray } from '@/features/tray/TrayContext.jsx'
 
 /**
- * OffersSection — dark band mirroring the restaurant's offer structure:
- * "عروض القرمشة" (chicken deals ١-٥) and "عروض السيطرة" (sandwich deals ١-٧).
- * Naming mirrors their posted offers; visuals are our own generated imagery;
- * prices are illustrative.
+ * OffersSection — dark band with the restaurant's real bundle meals:
+ * وجبات العيلة (family meals) and وجبات الاستربس (strips meals).
+ * Prices match the official menu.
  */
 export default function OffersSection() {
   const { add } = useTray()
@@ -37,15 +36,15 @@ export default function OffersSection() {
         <SectionHeading
           tone="dark"
           eyebrow="العروض"
-          title="عروض على طريقة المطعم"
-          lead="عروض القرمشة للفراخ، وعروض السيطرة للساندوتشات — اختار عرضك وأضفه للطلب."
+          title="وجبات تكفي الكل"
+          lead="وجبات العيلة والاستربس من المنيو الرسمي — نفس أسعار المطعم، اختار وجبتك وأضفها للطلب."
         />
 
         {/* عروض القرمشة */}
         <div className="mt-12">
           <Reveal className="flex items-center gap-3">
             <span className="h-px flex-1 bg-cream/15" aria-hidden />
-            <h3 className="font-display text-d3 font-extrabold text-yellow-400">عروض القرمشة</h3>
+            <h3 className="font-display text-d3 font-extrabold text-yellow-400">وجبات العيلة</h3>
             <span className="h-px flex-1 bg-cream/15" aria-hidden />
           </Reveal>
           <Stagger className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -83,7 +82,7 @@ export default function OffersSection() {
         <div className="mt-14">
           <Reveal className="flex items-center gap-3">
             <span className="h-px flex-1 bg-cream/15" aria-hidden />
-            <h3 className="font-display text-d3 font-extrabold text-yellow-400">عروض السيطرة</h3>
+            <h3 className="font-display text-d3 font-extrabold text-yellow-400">وجبات الاستربس</h3>
             <span className="h-px flex-1 bg-cream/15" aria-hidden />
           </Reveal>
           <Reveal className="mt-8">

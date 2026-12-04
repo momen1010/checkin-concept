@@ -11,9 +11,11 @@ export const site = {
   tagline: 'المعنى الحقيقي #للفرايد-تشيكن',
   url: 'https://checkin-concept.vercel.app', // PLACEHOLDER until custom domain
   currency: 'ج.م',
-  // PLACEHOLDER — restaurant's real numbers needed:
-  phone: '01000000000',
-  whatsapp: '201000000000',
+  // Real restaurant contacts (from the owner):
+  phone: '01140333302',        // restaurant hotline — call button & branches
+  whatsapp: '20119346488',     // WhatsApp orders go to the owner's number
+  deliveryFee: 30,             // EGP, flat
+  hours: 'مفتوحين ٢٤ ساعة',
 }
 
 /** Order statuses used by the admin dashboard. */
