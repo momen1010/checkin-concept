@@ -58,7 +58,7 @@ export default function Hero() {
           >
             <Button to="/menu" size="lg">شوف المنيو كله</Button>
             <Button variant="outline" size="lg" onClick={() => add(bucket)}>
-              جرّب الباكيت
+              جرّب الوجبة
               <PriceTag value={bucket.price} size="sm" className="text-ink-soft" />
             </Button>
           </motion.div>
