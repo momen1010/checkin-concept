@@ -24,7 +24,7 @@ service cloud.firestore {
         && request.resource.data.total >= 0 && request.resource.data.total < 100000;
       allow read: if isAdmin() || isDriverOf(doc);
       allow update: if isAdmin();
-      allow delete: if false;
+      allow delete: if isAdmin();
     }
 
     // tracking docs hold only a phone hash; the lookup runs on the server
@@ -32,8 +32,8 @@ service cloud.firestore {
       allow create: if request.resource.data.keys().hasOnly(['status', 'phoneHash', 'orderId', 'updatedAt'])
         && request.resource.data.phoneHash is string
         && request.resource.data.phoneHash.size() == 64;
-      allow read, update: if isAdmin();
-      allow list, delete: if false;
+      allow read, update, delete: if isAdmin();
+      allow list: if false;
     }
 
     match /insights/{doc} { allow read: if true; allow write: if isAdmin(); }
