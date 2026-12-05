@@ -4,7 +4,7 @@ import SectionHeading from '@/design/components/SectionHeading.jsx'
 import Badge from '@/design/components/Badge.jsx'
 import Button from '@/design/components/Button.jsx'
 import LiveMap from '@/components/LiveMap.jsx'
-import { db, auth } from '@/lib/firebase.js'
+import { firebaseConfig, isFirebaseConfigured } from '@/lib/firebase.js'
 
 const SHARE_MS = 10000
 
@@ -32,6 +32,7 @@ export default function Driver() {
   const [busy, setBusy] = useState(false)
   const watchId = useRef(null)
   const lastSent = useRef(0)
+  const drvDb = useRef(null)
 
   useEffect(() => {
     let alive = true
@@ -48,14 +49,20 @@ export default function Driver() {
           setPhase(res.status === 410 ? 'expired' : 'invalid')
           return
         }
-        if (auth) {
-          const { signInWithCustomToken } = await import('firebase/auth')
-          await signInWithCustomToken(auth, data.token)
+        if (isFirebaseConfigured) {
+          // own Firebase app instance: a driver link must not replace the
+          // owner's admin session (or anything else) in this browser
+          const { initializeApp, getApps, getApp } = await import('firebase/app')
+          const { getAuth, signInWithCustomToken } = await import('firebase/auth')
+          const { getFirestore, doc, getDoc } = await import('firebase/firestore')
+          const name = 'checkin-driver'
+          const dapp = getApps().some((a) => a.name === name) ? getApp(name) : initializeApp(firebaseConfig, name)
+          await signInWithCustomToken(getAuth(dapp), data.token)
+          drvDb.current = getFirestore(dapp)
+          const snap = await getDoc(doc(drvDb.current, 'orders', data.orderId))
+          if (!alive) return
+          setOrder(snap.exists() ? { id: snap.id, ...snap.data() } : null)
         }
-        const { doc, getDoc } = await import('firebase/firestore')
-        const snap = await getDoc(doc(db, 'orders', data.orderId))
-        if (!alive) return
-        setOrder(snap.exists() ? { id: snap.id, ...snap.data() } : null)
         setExpiresAt(Number(data.expiresAt) || null)
         setPhase('ready')
       } catch {
@@ -82,9 +89,9 @@ export default function Driver() {
   }, [expiresAt])
 
   const push = async (patch) => {
-    if (!db || !order) return
+    if (!drvDb.current || !order) return
     const { doc, setDoc, serverTimestamp } = await import('firebase/firestore')
-    await setDoc(doc(db, 'deliveries', order.id), { ...patch, updatedAt: serverTimestamp() }, { merge: true })
+    await setDoc(doc(drvDb.current, 'deliveries', order.id), { ...patch, updatedAt: serverTimestamp() }, { merge: true })
   }
 
   const startWatch = () => {

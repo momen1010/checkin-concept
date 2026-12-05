@@ -7,6 +7,8 @@ import { orderStatuses } from '@/config/site.js'
 import OffersAdmin from '@/features/admin/OffersAdmin.jsx'
 import OrdersAdmin from '@/features/admin/OrdersAdmin.jsx'
 
+const ADMIN_EMAILS = ['momen@checkin-momen.app', 'memo70931@gmail.com']
+
 const inputCls =
   'w-full rounded-md border border-line bg-paper px-3 py-2 font-body text-b2 text-ink focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600/20'
 
@@ -67,6 +69,20 @@ export default function Admin() {
               {login.busy ? '…' : 'ادخل'}
             </Button>
           </form>
+        </div>
+      </div>
+    )
+  }
+
+  // a driver (or any other) session must not look like an empty dashboard
+  if (!ADMIN_EMAILS.includes((auth.user?.email || '').toLowerCase())) {
+    return (
+      <div className="shell flex min-h-[70vh] items-center justify-center py-section">
+        <div className="w-full max-w-sm rounded-lg border border-line bg-cream p-8 text-center shadow-sm">
+          <h1 className="font-display text-d3 font-extrabold">لوحة التحكم</h1>
+          <p className="mt-2 text-b1 text-ink-soft">الحساب ده مش حساب إدارة.</p>
+          <p className="mt-1 text-b2 text-ink-mute" dir="ltr">{auth.user?.email || auth.user?.uid || ''}</p>
+          <Button className="mt-6 w-full" onClick={signOut}>اخرج وادخل بحساب الإدارة</Button>
         </div>
       </div>
     )

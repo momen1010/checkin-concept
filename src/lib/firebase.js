@@ -15,6 +15,8 @@ const cfg = {
   appId: import.meta.env.VITE_FB_APP_ID,
 }
 
+export const firebaseConfig = cfg
+
 export const isFirebaseConfigured = Boolean(cfg.apiKey && cfg.projectId && cfg.appId)
 
 export const app = isFirebaseConfigured ? initializeApp(cfg) : null
