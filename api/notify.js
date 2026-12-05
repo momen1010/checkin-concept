@@ -1,7 +1,9 @@
-/** POST /api/notify  { code, status }  (admin only)
- *  Sends a Web Push notification to every device watching that order. */
-import webpush from 'web-push'
-import { db, json, requireAdmin, STATUS_NAMES } from './_lib.js'
+/** POST /api/notify { code, status } (admin only) → Web Push to that order's devices. */
+import { createRequire } from 'node:module'
+
+const require = createRequire(import.meta.url)
+const webpush = require('web-push')
+import { fsQuery, fsDelete, json, requireAdmin, STATUS_NAMES } from './_lib.js'
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return json(res, 405, { error: 'method' })
@@ -31,23 +33,24 @@ export default async function handler(req, res) {
   })
 
   try {
-    const subs = await db().collection('push').where('code', '==', code).get()
+    const subs = await fsQuery('push', 'code', code)
     let sent = 0
     let failed = 0
-    const dead = []
-    for (const doc of subs.docs) {
-      const s = doc.data()
+    let pruned = 0
+    for (const s of subs) {
       if (!s.endpoint || !s.keys?.p256dh || !s.keys?.auth) continue
       try {
         await webpush.sendNotification({ endpoint: s.endpoint, keys: s.keys }, payload, { TTL: 3600 })
         sent += 1
       } catch (e) {
         failed += 1
-        if (e?.statusCode === 404 || e?.statusCode === 410) dead.push(doc.ref)
+        if (e?.statusCode === 404 || e?.statusCode === 410) {
+          await fsDelete(`push/${s._id}`).catch(() => {})
+          pruned += 1
+        }
       }
     }
-    await Promise.all(dead.map((ref) => ref.delete().catch(() => {})))
-    return json(res, 200, { ok: true, subs: subs.size, sent, failed, pruned: dead.length })
+    return json(res, 200, { ok: true, subs: subs.length, sent, failed, pruned })
   } catch {
     return json(res, 500, { error: 'server' })
   }
