@@ -7,6 +7,7 @@ import { site } from '@/config/site.js'
 import { branches } from '@/data/menu.js'
 import { useMenu } from '@/lib/useMenu.js'
 import { pickUpsells } from '@/lib/upsell.js'
+import AlsoOrdered from '@/components/AlsoOrdered.jsx'
 import { useTray } from './TrayContext.jsx'
 
 const inputCls =
@@ -196,6 +197,8 @@ export default function TrayPanel() {
                       </li>
                     ))}
                   </ul>
+
+                  {step === 'cart' && <AlsoOrdered list={list} menu={menu} onAdd={add} />}
 
                   {step === 'cart' && upsells.length > 0 && (
                     <div className="mt-5 rounded-lg border border-dashed border-line bg-paper/60 p-3">

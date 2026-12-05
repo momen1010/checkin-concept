@@ -1,0 +1,22 @@
+{
+  "name": "تشك-إن | Check-In",
+  "short_name": "تشك-إن",
+  "description": "منيو تشك-إن، العروض، وطلب أونلاين مع تتبع الطلب.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF7EC",
+  "theme_color": "#B61115",
+  "icons": [
+    { "src": "/images/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/images/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/images/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "المنيو", "url": "/menu", "icons": [{ "src": "/images/icon-192.png", "sizes": "192x192" }] },
+    { "name": "تتبع الطلب", "url": "/track", "icons": [{ "src": "/images/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

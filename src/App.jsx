@@ -12,6 +12,8 @@ import DesignSystem from '@/pages/DesignSystem.jsx'
 import NotFound from '@/pages/NotFound.jsx'
 import Admin from '@/pages/Admin.jsx'
 import Track from '@/pages/Track.jsx'
+import Driver from '@/pages/Driver.jsx'
+import InstallPrompt from '@/components/InstallPrompt.jsx'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -33,10 +35,12 @@ export default function App() {
             <Route path="/design" element={<DesignSystem />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="/track" element={<Track />} />
+            <Route path="/driver" element={<Driver />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
         <Footer />
+        <InstallPrompt />
         <TrayBar />
         <TrayPanel />
       </TrayProvider>

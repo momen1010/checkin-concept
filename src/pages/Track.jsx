@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import SectionHeading from '@/design/components/SectionHeading.jsx'
 import Button from '@/design/components/Button.jsx'
 import Badge from '@/design/components/Badge.jsx'
+import LiveMap from '@/components/LiveMap.jsx'
 import { db } from '@/lib/firebase.js'
+import { distanceMeters, etaMinutes, kmLabel } from '@/lib/geo.js'
 import { orderStatuses } from '@/config/site.js'
 import { useTray } from '@/features/tray/TrayContext.jsx'
 
@@ -11,13 +13,18 @@ const inputCls =
 
 const LAST_ORDER_KEY = 'checkin-last-order'
 
-/** Track — public order tracking by tracking code + phone. Reads only the
- *  `track` lookup doc (no personal data beyond what the customer typed). */
+/** Track — public order tracking by tracking code + phone: live status,
+ *  the driver's position on a map, and a system notification when it moves. */
 export default function Track() {
   const [code, setCode] = useState('')
   const [phone, setPhone] = useState('')
   const [state, setState] = useState({ status: 'idle', data: null })
   const [lastOrder, setLastOrder] = useState(null)
+  const [driver, setDriver] = useState(null)
+  const [myPos, setMyPos] = useState(null)
+  const [geoMsg, setGeoMsg] = useState('')
+  const [perm, setPerm] = useState(typeof Notification !== 'undefined' ? Notification.permission : 'unsupported')
+  const prevStatus = useRef(null)
   const { add, setOpen } = useTray()
 
   useEffect(() => {
@@ -26,6 +33,8 @@ export default function Track() {
       if (raw) setLastOrder(JSON.parse(raw))
     } catch { /* ignore */ }
   }, [])
+
+  const trackId = code.trim().toUpperCase()
 
   const fetchStatus = async (trackCode, userPhone) => {
     const { doc, getDoc } = await import('firebase/firestore')
@@ -44,23 +53,90 @@ export default function Track() {
     setState({ status: 'loading', data: null })
     try {
       const data = await fetchStatus(code, phone)
+      prevStatus.current = data?.status || null
       setState(data ? { status: 'found', data } : { status: 'notfound', data: null })
     } catch {
       setState({ status: 'error', data: null })
     }
   }
 
-  // keep the status live while the customer is watching
+  const notifyStatus = async (statusId) => {
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return
+    const name = orderStatuses.find((o) => o.id === statusId)?.name || statusId
+    const body = `طلبك بقى: ${name}`
+    try {
+      const reg = await navigator.serviceWorker?.ready
+      if (reg?.showNotification) {
+        await reg.showNotification('تشك-إن', {
+          body, icon: '/images/icon-192.png', badge: '/images/icon-192.png',
+          dir: 'rtl', lang: 'ar', tag: 'checkin-order',
+        })
+      } else {
+        new Notification('تشك-إن', { body, icon: '/images/icon-192.png' })
+      }
+    } catch { /* notification blocked */ }
+  }
+
+  const enableNotify = async () => {
+    try {
+      const p = await Notification.requestPermission()
+      setPerm(p)
+      if (p === 'granted') notifyStatus(state.data?.status || 'new')
+    } catch { setPerm('denied') }
+  }
+
+  // live status while the customer is watching + notification on every change
   useEffect(() => {
     if (state.status !== 'found' || !db) return undefined
-    const t = setInterval(async () => {
-      try {
-        const data = await fetchStatus(code, phone)
-        if (data) setState({ status: 'found', data })
-      } catch { /* keep the last known status */ }
-    }, 20000)
-    return () => clearInterval(t)
-  }, [state.status, code, phone])
+    let alive = true
+    let stop = () => {}
+    import('firebase/firestore').then(({ doc, onSnapshot }) => {
+      if (!alive) return
+      stop = onSnapshot(
+        doc(db, 'track', trackId),
+        (snap) => {
+          if (!snap.exists()) return
+          const next = snap.data()
+          setState((s) => (s.status === 'found' ? { status: 'found', data: { ...s.data, ...next } } : s))
+          if (prevStatus.current && next.status && next.status !== prevStatus.current) {
+            notifyStatus(next.status)
+          }
+          prevStatus.current = next.status || prevStatus.current
+        },
+        () => { /* keep the last known status */ },
+      )
+    })
+    return () => { alive = false; stop() }
+  }, [state.status, trackId])
+
+  // the driver's live position, when the order is out for delivery
+  useEffect(() => {
+    if (state.status !== 'found' || !db) return undefined
+    let alive = true
+    let stop = () => {}
+    import('firebase/firestore').then(({ doc, onSnapshot }) => {
+      if (!alive) return
+      stop = onSnapshot(
+        doc(db, 'deliveries', trackId),
+        (snap) => setDriver(snap.exists() ? snap.data() : null),
+        () => {},
+      )
+    })
+    return () => { alive = false; stop() }
+  }, [state.status, trackId])
+
+  const shareMyLocation = () => {
+    if (!navigator.geolocation) { setGeoMsg('المتصفح مش بيدعم تحديد الموقع.'); return }
+    setGeoMsg('بنجيب موقعك…')
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        setMyPos({ lat: p.coords.latitude, lng: p.coords.longitude })
+        setGeoMsg('')
+      },
+      () => setGeoMsg('مش قادرين نجيب موقعك — اسمح بالوصول للموقع.'),
+      { enableHighAccuracy: true, timeout: 15000 },
+    )
+  }
 
   const reorder = () => {
     if (!lastOrder?.lines?.length) return
@@ -73,6 +149,12 @@ export default function Track() {
   const statusName = (id) => orderStatuses.find((o) => o.id === id)?.name || id
   const statusIdx = (id) => Math.max(0, orderStatuses.findIndex((o) => o.id === id))
   const steps = orderStatuses.filter((o) => o.id !== 'cancelled')
+
+  const driverPos = driver && Number.isFinite(Number(driver.lat)) ? { lat: Number(driver.lat), lng: Number(driver.lng) } : null
+  const meters = driverPos && myPos ? distanceMeters(driverPos, myPos) : null
+  const markers = []
+  if (driverPos) markers.push({ lat: driverPos.lat, lng: driverPos.lng, tone: '#B61115', label: 'السواق' })
+  if (myPos) markers.push({ lat: myPos.lat, lng: myPos.lng, tone: '#1D6B3A', label: 'مكانك' })
 
   return (
     <main className="bg-cream py-section">
@@ -133,8 +215,51 @@ export default function Track() {
               <p className="mt-4 text-center text-cap text-ink-mute">الصفحة بتتحدّث لوحدها — سيبها مفتوحة.</p>
             </div>
 
+            {perm !== 'granted' && perm !== 'unsupported' && (
+              <button onClick={enableNotify} className="mt-4 w-full rounded-pill border border-line bg-cream px-4 py-2.5 text-b2 font-bold text-ink transition-colors hover:border-red-600">
+                {perm === 'denied' ? 'الإشعارات متقفلة من إعدادات المتصفح' : 'فعّل الإشعارات — نبلّغك أول ما الطلب يتحرك'}
+              </button>
+            )}
+            {perm === 'granted' && (
+              <p className="mt-4 text-center text-cap font-semibold text-green-700">الإشعارات مفعّلة — هنبلّغك أول ما الطلب يتحرك.</p>
+            )}
+
             {state.data.status === 'cancelled' && (
               <p className="mt-3 text-b2 font-semibold text-red-600">الطلب اتلغى — كلمنا على <a href="tel:01140333302" className="num underline" dir="ltr">01140333302</a>.</p>
+            )}
+          </div>
+        )}
+
+        {state.status === 'found' && (driverPos || driver?.stage) && (
+          <div className="mt-4 rounded-lg border border-line bg-paper p-5 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-display text-h3 font-bold">
+                {driver?.stage === 'arrived' ? 'السواق وصل' : 'السواق في الطريق'}
+              </h3>
+              <Badge tone={driver?.stage === 'arrived' ? 'green' : 'red'}>
+                {driver?.stage === 'arrived' ? 'وصل' : 'ماشي'}
+              </Badge>
+            </div>
+            {driverPos ? (
+              <>
+                <div className="mt-3">
+                  <LiveMap center={driverPos} zoom={15} markers={markers} height={220} />
+                </div>
+                {meters != null ? (
+                  <p className="mt-3 text-b2 font-semibold">
+                    السواق على بعد <span className="num">{kmLabel(meters)}</span> — تقريبًا{' '}
+                    <span className="num">{etaMinutes(meters)}</span> دقيقة.
+                  </p>
+                ) : (
+                  <button onClick={shareMyLocation} className="mt-3 rounded-pill border border-line bg-cream px-4 py-2 text-b2 font-bold">
+                    شارك موقعك عشان نعرف السواق قرب منك قد إيه
+                  </button>
+                )}
+                {geoMsg && <p className="mt-2 text-cap text-ink-mute">{geoMsg}</p>}
+                <p className="mt-2 text-cap text-ink-mute">موقع السواق بيتحدّث كل ١٠ ثواني تقريبًا.</p>
+              </>
+            ) : (
+              <p className="mt-2 text-b2 text-ink-soft">السواق لسه بيفتح اللينك — استنى لحظة وهتلاقي مكانه على الخريطة.</p>
             )}
           </div>
         )}

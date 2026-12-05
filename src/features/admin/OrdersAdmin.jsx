@@ -4,6 +4,7 @@ import Badge from '@/design/components/Badge.jsx'
 import PriceTag from '@/design/components/PriceTag.jsx'
 import { db } from '@/lib/firebase.js'
 import { orderStatuses, site } from '@/config/site.js'
+import { computeInsights, saveInsights } from '@/lib/insights.js'
 
 const inputCls =
   'rounded-md border border-line bg-paper px-3 py-2 font-body text-b2 text-ink focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600/20'
@@ -71,12 +72,33 @@ function printTicket(o) {
   setTimeout(() => w.print(), 300)
 }
 
+/** Secret driver link: the order details live in the URL fragment (never stored
+ *  where the public could read them), the map reads the code. */
+function driverLink(o) {
+  const payload = {
+    c: o.trackCode || o.id.slice(0, 6).toUpperCase(),
+    n: o.customer?.name || '',
+    p: o.customer?.phone || '',
+    a: o.customer?.address || '',
+    b: o.customer?.branch || '',
+    t: Math.round(Number(o.total) || 0),
+  }
+  const bytes = new TextEncoder().encode(JSON.stringify(payload))
+  let bin = ''
+  bytes.forEach((b) => { bin += String.fromCharCode(b) })
+  const b64 = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+  return `${site.url}/driver#${b64}`
+}
+
 /** OrdersAdmin — live order board: today's numbers, new-order alert, ticket print. */
 export default function OrdersAdmin() {
   const [docs, setDocs] = useState(null)
   const [tick, setTick] = useState(0)
   const [branch, setBranch] = useState('all')
   const [fresh, setFresh] = useState([])
+  const [copied, setCopied] = useState(null)
+  const [insightNote, setInsightNote] = useState('')
+  const insightSaved = useRef(false)
   const seen = useRef(null)
 
   useEffect(() => {
@@ -99,6 +121,10 @@ export default function OrdersAdmin() {
             }
           }
           seen.current = ids
+          if (!insightSaved.current && list.length) {
+            insightSaved.current = true
+            saveInsights(computeInsights(list)).catch(() => {})
+          }
         })
         .catch(() => { if (alive) setDocs((d) => d || []) })
     }
@@ -146,6 +172,25 @@ export default function OrdersAdmin() {
     reload()
   }
 
+  const copyDriver = async (o) => {
+    try {
+      await navigator.clipboard.writeText(driverLink(o))
+      setCopied(o.id)
+      setTimeout(() => setCopied(null), 1800)
+    } catch { /* clipboard blocked */ }
+  }
+
+  const refreshInsights = async () => {
+    try {
+      const data = computeInsights(docs || [])
+      await saveInsights(data)
+      setInsightNote(`اتحدّثت من ${data.orders} طلب — ${Object.keys(data.pairs).length} صنف ليه اقتراحات`)
+      setTimeout(() => setInsightNote(''), 4000)
+    } catch {
+      setInsightNote('مش قادرين نحدّث الاقتراحات')
+    }
+  }
+
   if (!docs) return <p className="mt-8 text-b1 text-ink-mute">بيحمّل…</p>
 
   return (
@@ -190,6 +235,8 @@ export default function OrdersAdmin() {
           </select>
         </label>
         <Button size="sm" variant="outline" onClick={reload}>حدّث</Button>
+        <Button size="sm" variant="outline" onClick={refreshInsights}>اقتراحات المنيو</Button>
+        {insightNote && <span className="text-cap font-semibold text-green-700">{insightNote}</span>}
         <span className="text-cap text-ink-mute">بيتحدّث لوحده كل ٢٠ ثانية</span>
       </div>
 
@@ -218,6 +265,9 @@ export default function OrdersAdmin() {
                   >
                     {orderStatuses.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                   </select>
+                  <Button size="sm" variant="yellow" onClick={() => copyDriver(o)}>
+                    {copied === o.id ? 'اتنسخ ✓' : 'لينك السواق'}
+                  </Button>
                   <Button size="sm" variant="outline" onClick={() => printTicket(o)}>طباعة</Button>
                 </div>
               </div>
