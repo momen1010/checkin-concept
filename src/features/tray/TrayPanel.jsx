@@ -40,6 +40,12 @@ export default function TrayPanel() {
   const { items: menu } = useMenu()
   const upsells = pickUpsells(list, menu)
 
+  // tracking link for the WhatsApp message: the order code only, never the
+  // phone, name or address (they stay in the message body, not in the URL)
+  const trackLink = trackCode
+    ? `${typeof window !== 'undefined' ? window.location.origin : 'https://checkin-concept.vercel.app'}/track?code=${trackCode}`
+    : ''
+
   const orderText = () =>
     `طلب من موقع تشك-إن${orderState.id ? ` — رقم ${orderState.id.slice(0, 6)}` : ''}\n` +
     list.map(({ item, qty }) => `• ${item.offerId && !item.name.includes('عرض') ? 'عرض ' : ''}${item.name} ×${qty} — ${egp(item.price * qty)} ج.م`).join('\n') +
@@ -51,7 +57,8 @@ export default function TrayPanel() {
     (form.name ? `\nالاسم: ${form.name}` : '') +
     (form.phone ? `\nالموبايل: ${form.phone}` : '') +
     (form.address ? `\nالعنوان: ${form.address}` : '') +
-    (form.notes ? `\nملاحظات: ${form.notes}` : '')
+    (form.notes ? `\nملاحظات: ${form.notes}` : '') +
+    (trackLink ? `\n\nشوف طلبك وصل فين 👇\n${trackLink}` : '')
 
   const copyOrder = async () => {
     try {
@@ -167,7 +174,7 @@ export default function TrayPanel() {
                   <h3 className="font-display text-h1 font-extrabold">طلبك وصل للمطعم</h3>
                   <p className="text-b1 text-ink-soft">
                     رقم المتابعة: <span className="num font-bold text-ink" dir="ltr">{trackCode}</span>
-                    <br />تابع حالة طلبك من صفحة <a href="/track" className="font-semibold text-red-600 underline">تتبع الطلب</a> برقم المتابعة ورقم موبايلك.
+                    <br />تابع حالة طلبك من صفحة <a href={`/track?code=${trackCode}`} className="font-semibold text-red-600 underline">تتبع الطلب</a> برقم المتابعة ورقم موبايلك.
                   </p>
                   <Button href={waLink} variant="yellow" size="md" target="_blank" rel="noreferrer">
                     ابعت الطلب واتساب كمان

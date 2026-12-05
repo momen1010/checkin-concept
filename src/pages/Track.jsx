@@ -26,6 +26,7 @@ export default function Track() {
   const [perm, setPerm] = useState(typeof Notification !== 'undefined' ? Notification.permission : 'unsupported')
   const [pushNote, setPushNote] = useState('')
   const [tick, setTick] = useState(0)
+  const [fromLink, setFromLink] = useState(false)
   const prevStatus = useRef(null)
   const { add, setOpen } = useTray()
 
@@ -34,6 +35,17 @@ export default function Track() {
       const raw = localStorage.getItem(LAST_ORDER_KEY)
       if (raw) setLastOrder(JSON.parse(raw))
     } catch { /* ignore */ }
+  }, [])
+
+  // the WhatsApp message links here with the code only: fill it in so the
+  // customer has one field left to type — their phone
+  useEffect(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get('code')
+    if (!fromUrl) return
+    const clean = fromUrl.trim().toUpperCase().slice(0, 12)
+    if (!clean) return
+    setCode(clean)
+    setFromLink(true)
   }, [])
 
   const trackId = code.trim().toUpperCase()
@@ -137,16 +149,25 @@ export default function Track() {
         <SectionHeading
           eyebrow="تتبع الطلب"
           title="فين طلبك؟"
-          lead="اكتب رقم المتابعة اللي ظهر لك بعد تأكيد الطلب ورقم موبايلك."
+          lead={fromLink
+            ? 'طلبك اتسجل. باقي رقم موبايلك بس وبتشوف طلبك وصل فين.'
+            : 'اكتب رقم المتابعة اللي ظهر لك بعد تأكيد الطلب ورقم موبايلك.'}
         />
         <form onSubmit={lookup} className="mt-8 space-y-3 rounded-lg border border-line bg-paper p-5 shadow-sm">
-          <div>
-            <label htmlFor="trk-code" className="mb-1 block text-b2 font-semibold">رقم المتابعة</label>
-            <input id="trk-code" className={inputCls} value={code} onChange={(e) => setCode(e.target.value)} placeholder="مثال: K7P2QXAB" dir="ltr" autoComplete="off" />
-          </div>
+          {fromLink ? (
+            <div className="flex items-center justify-between rounded-md border border-line bg-cream px-4 py-2.5">
+              <span className="text-b2 font-semibold">رقم متابعة طلبك</span>
+              <span className="num text-b1 font-extrabold text-ink" dir="ltr">{code}</span>
+            </div>
+          ) : (
+            <div>
+              <label htmlFor="trk-code" className="mb-1 block text-b2 font-semibold">رقم المتابعة</label>
+              <input id="trk-code" className={inputCls} value={code} onChange={(e) => setCode(e.target.value)} placeholder="مثال: K7P2QXAB" dir="ltr" autoComplete="off" />
+            </div>
+          )}
           <div>
             <label htmlFor="trk-phone" className="mb-1 block text-b2 font-semibold">رقم الموبايل</label>
-            <input id="trk-phone" className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="01xxxxxxxxx" inputMode="tel" dir="ltr" autoComplete="tel" />
+            <input id="trk-phone" className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="01xxxxxxxxx" inputMode="tel" dir="ltr" autoComplete="tel" autoFocus={fromLink} />
           </div>
           <Button variant="primary" type="submit" disabled={code.trim().length < 4 || phone.trim().length < 8 || state.status === 'loading'} className="w-full">
             {state.status === 'loading' ? 'بندور…' : 'شوف حالة الطلب'}
