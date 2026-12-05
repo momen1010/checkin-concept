@@ -16,7 +16,8 @@ export default function MenuItemCard({ item, layout = 'card' }) {
   const [sizeIdx, setSizeIdx] = useState(0)
   const size = item.sizes?.[sizeIdx]
   const listPrice = size ? size.price : item.price
-  const sale = item.sizes ? null : salePriceFor(item, offers)
+  const soldOut = item.available === false
+  const sale = item.sizes || soldOut ? null : salePriceFor(item, offers)
   const price = sale ? sale.price : listPrice
   // tray entry carries the chosen size in its id/name so sizes stay separate lines
   const eff = sale
@@ -36,8 +37,9 @@ export default function MenuItemCard({ item, layout = 'card' }) {
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <h3 className="truncate font-display text-h3 font-bold">{item.name}</h3>
-            {sale && <Badge tone="red">عرض</Badge>}
-            {!sale && item.badge && <Badge tone="yellow">{item.badge}</Badge>}
+            {soldOut && <Badge tone="soft">خلصان</Badge>}
+            {!soldOut && sale && <Badge tone="red">عرض</Badge>}
+            {!soldOut && !sale && item.badge && <Badge tone="yellow">{item.badge}</Badge>}
           </div>
           <p className="mt-0.5 line-clamp-1 text-b2 text-ink-mute">{item.desc}</p>
         </div>
@@ -47,8 +49,9 @@ export default function MenuItemCard({ item, layout = 'card' }) {
         </div>
         <button
           onClick={() => add(eff)}
-          aria-label={`أضف ${item.name} للطلب`}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-red-600 text-white shadow-sm transition-all duration-2 ease-std hover:bg-red-500 hover:scale-105 active:scale-95"
+          disabled={soldOut}
+          aria-label={soldOut ? `${item.name} خلصان` : `أضف ${item.name} للطلب`}
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-pill text-white shadow-sm transition-all duration-2 ease-std ${soldOut ? 'cursor-not-allowed bg-ink-mute/40' : 'bg-red-600 hover:bg-red-500 hover:scale-105 active:scale-95'}`}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14"/></svg>
         </button>
@@ -65,7 +68,9 @@ export default function MenuItemCard({ item, layout = 'card' }) {
           loading="lazy"
           className="h-full w-full object-cover transition-transform duration-3 ease-out group-hover:scale-[1.04]"
         />
-        {sale ? (
+        {soldOut ? (
+          <span className="sticker absolute start-3 top-3 bg-ink text-cream">خلصان</span>
+        ) : sale ? (
           <span className="sticker absolute start-3 top-3 bg-red-600 text-white">عرض</span>
         ) : item.badge ? (
           <span className="sticker absolute start-3 top-3">{item.badge}</span>
@@ -96,7 +101,8 @@ export default function MenuItemCard({ item, layout = 'card' }) {
           </div>
           <button
             onClick={() => add(eff)}
-            className="inline-flex h-10 items-center gap-1.5 rounded-pill bg-red-600 px-4 font-display text-b2 font-bold text-white shadow-sm transition-all duration-2 ease-std hover:bg-red-500 hover:-translate-y-0.5 active:translate-y-0"
+            disabled={soldOut}
+            className={`inline-flex h-10 items-center gap-1.5 rounded-pill px-4 font-display text-b2 font-bold text-white shadow-sm transition-all duration-2 ease-std ${soldOut ? 'cursor-not-allowed bg-ink-mute/40' : 'bg-red-600 hover:bg-red-500 hover:-translate-y-0.5 active:translate-y-0'}`}
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14"/></svg>
             أضف

@@ -1,0 +1,249 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import Button from '@/design/components/Button.jsx'
+import Badge from '@/design/components/Badge.jsx'
+import PriceTag from '@/design/components/PriceTag.jsx'
+import { db } from '@/lib/firebase.js'
+import { orderStatuses, site } from '@/config/site.js'
+
+const inputCls =
+  'rounded-md border border-line bg-paper px-3 py-2 font-body text-b2 text-ink focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600/20'
+
+const REFRESH_MS = 20000
+
+const money = (n) => new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 0 }).format(n || 0)
+const dayKey = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
+const toDate = (v) => (v?.toDate ? v.toDate() : v ? new Date(v) : null)
+
+function beep() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext
+    const ctx = new Ctx()
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.connect(gain)
+    gain.connect(ctx.destination)
+    osc.type = 'sine'
+    osc.frequency.value = 880
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime)
+    gain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + 0.02)
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.5)
+    osc.start()
+    osc.stop(ctx.currentTime + 0.5)
+  } catch { /* browser blocked audio */ }
+}
+
+/** A4 kitchen ticket for one order — printed from the browser, no backend. */
+function printTicket(o) {
+  const when = toDate(o.createdAt)
+  const lines = (o.lines || []).map((l) => `<tr><td>${l.name}</td><td>${l.qty}</td><td>${l.price * l.qty}</td></tr>`).join('')
+  const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>طلب ${o.id.slice(0, 6)}</title>
+<style>
+  body{font-family:system-ui,Arial,sans-serif;padding:16px;color:#111;width:72mm}
+  h1{font-size:18px;margin:0 0 2px} .muted{color:#555;font-size:12px}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+  td{padding:4px 0;border-bottom:1px dashed #bbb} td:first-child{width:60%} td:nth-child(2),td:last-child{text-align:center}
+  .tot{margin-top:10px;font-size:14px} .tot div{display:flex;justify-content:space-between;padding:2px 0}
+  .big{font-weight:800;font-size:16px;border-top:1px solid #111;margin-top:4px;padding-top:4px}
+  .cust{margin-top:10px;font-size:13px;line-height:1.6}
+</style></head><body>
+<h1>${site.name} — CHECK-IN</h1>
+<div class="muted">طلب #${o.id.slice(0, 6).toUpperCase()} · ${when ? when.toLocaleString('ar-EG') : ''}</div>
+<table>${lines}</table>
+<div class="tot">
+  <div><span>المجموع</span><span>${money(o.subtotal)} ج.م</span></div>
+  <div><span>التوصيل</span><span>${money(o.deliveryFee)} ج.م</span></div>
+  <div class="big"><span>الإجمالي</span><span>${money(o.total)} ج.م</span></div>
+</div>
+<div class="cust">
+  <div><b>${o.customer?.name || ''}</b></div>
+  <div>${o.customer?.phone || ''}</div>
+  <div>${o.customer?.address || ''}</div>
+  <div>${o.customer?.branch || ''}</div>
+  ${o.customer?.notes ? `<div>ملاحظات: ${o.customer.notes}</div>` : ''}
+  ${o.trackCode ? `<div>كود المتابعة: ${o.trackCode}</div>` : ''}
+</div>
+</body></html>`
+  const w = window.open('', '_blank', 'width=380,height=640')
+  if (!w) return
+  w.document.write(html)
+  w.document.close()
+  w.focus()
+  setTimeout(() => w.print(), 300)
+}
+
+/** OrdersAdmin — live order board: today's numbers, new-order alert, ticket print. */
+export default function OrdersAdmin() {
+  const [docs, setDocs] = useState(null)
+  const [tick, setTick] = useState(0)
+  const [branch, setBranch] = useState('all')
+  const [fresh, setFresh] = useState([])
+  const seen = useRef(null)
+
+  useEffect(() => {
+    if (!db) { setDocs([]); return undefined }
+    let alive = true
+    const load = () => {
+      import('firebase/firestore')
+        .then(({ collection, getDocs, orderBy, query }) =>
+          getDocs(query(collection(db, 'orders'), orderBy('createdAt', 'desc'))))
+        .then((snap) => {
+          if (!alive) return
+          const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+          setDocs(list)
+          const ids = new Set(list.map((o) => o.id))
+          if (seen.current) {
+            const added = list.filter((o) => !seen.current.has(o.id))
+            if (added.length) {
+              setFresh(added.map((o) => o.id))
+              beep()
+            }
+          }
+          seen.current = ids
+        })
+        .catch(() => { if (alive) setDocs((d) => d || []) })
+    }
+    load()
+    const t = setInterval(load, REFRESH_MS)
+    return () => { alive = false; clearInterval(t) }
+  }, [tick])
+
+  const reload = () => setTick((t) => t + 1)
+
+  const stats = useMemo(() => {
+    const list = docs || []
+    const today = dayKey(new Date())
+    const todays = list.filter((o) => {
+      const d = toDate(o.createdAt)
+      return d && dayKey(d) === today
+    })
+    const live = todays.filter((o) => o.status !== 'cancelled')
+    const revenue = live.reduce((s, o) => s + (Number(o.total) || 0), 0)
+    const items = {}
+    for (const o of live) for (const l of o.lines || []) items[l.name] = (items[l.name] || 0) + (l.qty || 0)
+    const top = Object.entries(items).sort((a, b) => b[1] - a[1]).slice(0, 3)
+    return {
+      count: todays.length,
+      revenue,
+      avg: live.length ? Math.round(revenue / live.length) : 0,
+      top,
+      open: list.filter((o) => o.status === 'new' || o.status === 'preparing').length,
+    }
+  }, [docs])
+
+  const visible = useMemo(() => {
+    const list = docs || []
+    if (branch === 'all') return list
+    return list.filter((o) => (o.customer?.branch || '').includes(branch))
+  }, [docs, branch])
+
+  const setStatus = async (id, status) => {
+    const { doc, updateDoc, setDoc, serverTimestamp } = await import('firebase/firestore')
+    await updateDoc(doc(db, 'orders', id), { status })
+    const order = docs?.find((d) => d.id === id)
+    if (order?.trackCode) {
+      await setDoc(doc(db, 'track', order.trackCode), { status, updatedAt: serverTimestamp() }, { merge: true })
+    }
+    reload()
+  }
+
+  if (!docs) return <p className="mt-8 text-b1 text-ink-mute">بيحمّل…</p>
+
+  return (
+    <div>
+      <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          ['طلبات النهاردة', money(stats.count), 'طلب'],
+          ['إيراد النهاردة', money(stats.revenue), 'ج.م'],
+          ['متوسط الطلب', money(stats.avg), 'ج.م'],
+          ['محتاج متابعة', money(stats.open), 'طلب'],
+        ].map(([label, value, unit]) => (
+          <div key={label} className="rounded-lg border border-line bg-cream p-4">
+            <p className="text-cap font-semibold text-ink-mute">{label}</p>
+            <p className="mt-1 font-display text-h1 font-extrabold">
+              <span className="num">{value}</span> <span className="text-b2 font-bold text-ink-mute">{unit}</span>
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {stats.top.length > 0 && (
+        <div className="mt-3 rounded-lg border border-line bg-paper p-4">
+          <p className="text-cap font-semibold text-ink-mute">الأكثر مبيعاً النهاردة</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {stats.top.map(([name, qty]) => (
+              <span key={name} className="inline-flex items-center gap-2 rounded-pill border border-line bg-cream px-3 py-1 text-b2 font-bold">
+                {name}
+                <span className="num text-ink-mute">×{qty}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <label className="flex items-center gap-2 text-b2 font-semibold">
+          الفرع
+          <select className={inputCls} value={branch} onChange={(e) => setBranch(e.target.value)}>
+            <option value="all">كل الفروع</option>
+            <option value="بني مزار">بني مزار</option>
+            <option value="مغاغة">مغاغة</option>
+          </select>
+        </label>
+        <Button size="sm" variant="outline" onClick={reload}>حدّث</Button>
+        <span className="text-cap text-ink-mute">بيتحدّث لوحده كل ٢٠ ثانية</span>
+      </div>
+
+      {visible.length === 0 && <p className="mt-8 text-b1 text-ink-mute">مفيش طلبات لسه.</p>}
+
+      <div className="mt-6 space-y-3">
+        {visible.map((o) => {
+          const isFresh = fresh.includes(o.id)
+          return (
+            <div key={o.id} className={`rounded-lg border p-5 transition-colors ${isFresh ? 'border-red-600 bg-red-50' : 'border-line bg-cream'}`}>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="num font-display text-h3 font-extrabold">#{o.id.slice(0, 6)}</span>
+                  {isFresh && <Badge tone="red">جديد</Badge>}
+                  {o.trackCode && <span className="num rounded-pill border border-line px-2 py-0.5 text-cap text-ink-mute" dir="ltr">{o.trackCode}</span>}
+                  <span className="text-b2 text-ink-mute">
+                    {toDate(o.createdAt)?.toLocaleString('ar-EG') || ''}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <select
+                    className={inputCls}
+                    value={o.status || 'new'}
+                    onChange={(e) => setStatus(o.id, e.target.value)}
+                    aria-label="حالة الطلب"
+                  >
+                    {orderStatuses.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                  </select>
+                  <Button size="sm" variant="outline" onClick={() => printTicket(o)}>طباعة</Button>
+                </div>
+              </div>
+              <ul className="mt-3 space-y-1 text-b2 text-ink-soft">
+                {(o.lines || []).map((l, i) => (
+                  <li key={i}>
+                    • {l.name} ×{l.qty} — <span className="num">{l.price * l.qty}</span> ج.م
+                    {l.offerId && <span className="ms-2 rounded-pill bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white">عرض</span>}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-b2">
+                <span>الإجمالي: <PriceTag value={o.total} size="sm" /></span>
+                {o.customer && (
+                  <span className="text-ink-soft">
+                    {o.customer.name} — <span dir="ltr">{o.customer.phone}</span>
+                    {o.customer.address ? ` — ${o.customer.address}` : ''}
+                    {o.customer.branch ? ` — ${o.customer.branch}` : ''}
+                    {o.customer.notes ? ` — ${o.customer.notes}` : ''}
+                  </span>
+                )}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}

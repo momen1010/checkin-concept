@@ -88,6 +88,19 @@ export default function TrayPanel() {
         phone: form.phone.trim(),
         updatedAt: serverTimestamp(),
       })
+      try {
+        localStorage.setItem('checkin-last-order', JSON.stringify({
+          savedAt: Date.now(),
+          lines: list.map(({ item, qty }) => ({
+            id: item.id,
+            name: item.name,
+            price: item.price,
+            qty,
+            img: item.img,
+            ...(item.offerId ? { offerId: item.offerId, oldPrice: item.oldPrice, includes: item.includes } : {}),
+          })),
+        }))
+      } catch { /* storage full or blocked */ }
       setTrackCode(code)
       setOrderState({ status: 'sent', id: ref.id })
       setStep('done')

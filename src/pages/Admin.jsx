@@ -5,6 +5,7 @@ import PriceTag from '@/design/components/PriceTag.jsx'
 import Badge from '@/design/components/Badge.jsx'
 import { orderStatuses } from '@/config/site.js'
 import OffersAdmin from '@/features/admin/OffersAdmin.jsx'
+import OrdersAdmin from '@/features/admin/OrdersAdmin.jsx'
 
 const inputCls =
   'w-full rounded-md border border-line bg-paper px-3 py-2 font-body text-b2 text-ink focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600/20'
@@ -107,56 +108,6 @@ function useCollection(coll) {
       .catch(() => setDocs([]))
   useEffect(() => { reload() }, [coll]) // eslint-disable-line
   return { docs, reload }
-}
-
-function OrdersAdmin() {
-  const { docs, reload } = useCollection('orders')
-  const setStatus = async (id, status) => {
-    const { doc, updateDoc, setDoc, serverTimestamp } = await import('firebase/firestore')
-    await updateDoc(doc(db, 'orders', id), { status })
-    const order = docs?.find((d) => d.id === id)
-    if (order?.trackCode) {
-      await setDoc(doc(db, 'track', order.trackCode), { status, updatedAt: serverTimestamp() }, { merge: true })
-    }
-    reload()
-  }
-  if (!docs) return <p className="mt-8 text-b1 text-ink-mute">بيحمّل…</p>
-  if (!docs.length) return <p className="mt-8 text-b1 text-ink-mute">مفيش طلبات لسه.</p>
-  return (
-    <div className="mt-8 space-y-3">
-      {docs.map((o) => (
-        <div key={o.id} className="rounded-lg border border-line bg-cream p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <span className="num font-display text-h3 font-extrabold">#{o.id.slice(0, 6)}</span>
-              <span className="ms-3 text-b2 text-ink-mute">{o.createdAt?.toDate ? o.createdAt.toDate().toLocaleString('ar-EG') : ''}</span>
-            </div>
-            <select
-              className={inputCls + ' w-auto'}
-              value={o.status || 'new'}
-              onChange={(e) => setStatus(o.id, e.target.value)}
-              aria-label="حالة الطلب"
-            >
-              {orderStatuses.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-            </select>
-          </div>
-          <ul className="mt-3 space-y-1 text-b2 text-ink-soft">
-            {(o.lines || []).map((l, i) => <li key={i}>• {l.name} ×{l.qty} — {l.price * l.qty} ج.م</li>)}
-          </ul>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-b2">
-            <span>الإجمالي: <span className="num font-bold">{o.total}</span> ج.م</span>
-            {o.customer && (
-              <span className="text-ink-soft">
-                {o.customer.name} — <span dir="ltr">{o.customer.phone}</span>
-                {o.customer.address ? ` — ${o.customer.address}` : ''}
-                {o.customer.notes ? ` — ${o.customer.notes}` : ''}
-              </span>
-            )}
-          </div>
-        </div>
-      ))}
-    </div>
-  )
 }
 
 function EditableItems({ coll, docs, reload, fields }) {
