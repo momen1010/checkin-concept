@@ -129,7 +129,9 @@ function EditableItems({ coll, docs, reload, fields }) {
   }
   const toggle = async (d, k) => {
     const { doc, updateDoc } = await import('firebase/firestore')
-    await updateDoc(doc(db, coll, d.id), { [k]: !d[k] })
+    // flip what the checkbox shows, not the raw field (older docs have no `available`)
+    const current = k === 'available' ? d.available !== false : Boolean(d[k])
+    await updateDoc(doc(db, coll, d.id), { [k]: !current })
     reload()
   }
   return (
