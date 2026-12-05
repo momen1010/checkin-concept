@@ -16,7 +16,7 @@ export default async function handler(req, res) {
     if (!data) return json(res, 404, { found: false })
     if (!data.phoneHash || data.phoneHash !== sha256(phone)) return json(res, 404, { found: false })
 
-    const d = await fsGet(`deliveries/${code}`)
+    const d = await fsGet(`deliveries/${data.orderId || code}`)
     const fresh = d && d.at && Date.now() - Number(d.at) < 3 * 60_000
     return json(res, 200, {
       found: true,

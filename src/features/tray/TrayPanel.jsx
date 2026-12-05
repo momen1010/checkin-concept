@@ -90,6 +90,7 @@ export default function TrayPanel() {
       await setDoc(doc(db, 'track', code), {
         status: 'new',
         phoneHash: hashed,
+        orderId: ref.id,
         updatedAt: serverTimestamp(),
       })
       try {

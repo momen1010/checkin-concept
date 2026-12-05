@@ -29,7 +29,7 @@ service cloud.firestore {
 
     // tracking docs hold only a phone hash; the lookup runs on the server
     match /track/{code} {
-      allow create: if request.resource.data.keys().hasOnly(['status', 'phoneHash', 'updatedAt'])
+      allow create: if request.resource.data.keys().hasOnly(['status', 'phoneHash', 'orderId', 'updatedAt'])
         && request.resource.data.phoneHash is string
         && request.resource.data.phoneHash.size() == 64;
       allow read, update: if isAdmin();

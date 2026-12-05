@@ -10,9 +10,12 @@ const SHARE_MS = 10000
 
 const fmtLeft = (ms) => {
   if (ms <= 0) return 'خلص'
-  const h = Math.floor(ms / 3600000)
-  const m = Math.round((ms % 3600000) / 60000)
-  return h > 0 ? `${h} ساعة و${m} دقيقة` : `${m} دقيقة`
+  const total = Math.floor(ms / 60000)
+  const h = Math.floor(total / 60)
+  const m = total % 60
+  if (h && m) return `${h} ساعة و${m} دقيقة`
+  if (h) return `${h} ساعة`
+  return `${m} دقيقة`
 }
 
 /** Driver — the link the owner sends is a short-lived token (/d/<token>), not a
