@@ -148,6 +148,15 @@ export default function Track() {
 
   const statusName = (id) => orderStatuses.find((o) => o.id === id)?.name || id
   const statusIdx = (id) => Math.max(0, orderStatuses.findIndex((o) => o.id === id))
+
+  // the driver's own taps move the timeline too, so the customer sees "في الطريق"
+  // the moment the driver starts — without waiting for the owner to change the status
+  const rawStatus = state.data?.status || 'new'
+  const driverStatus = driver?.stage === 'arrived' ? 'done' : driver?.stage === 'heading' ? 'on-way' : null
+  const shownStatus =
+    rawStatus === 'cancelled' || !driverStatus || statusIdx(rawStatus) >= statusIdx(driverStatus)
+      ? rawStatus
+      : driverStatus
   const steps = orderStatuses.filter((o) => o.id !== 'cancelled')
 
   const driverPos = driver && Number.isFinite(Number(driver.lat)) ? { lat: Number(driver.lat), lng: Number(driver.lng) } : null
@@ -188,7 +197,7 @@ export default function Track() {
           <div className="mt-6 rounded-lg border border-line bg-paper p-5 shadow-sm">
             <div className="flex items-center justify-between">
               <h2 className="font-display text-h2 font-extrabold">حالة الطلب</h2>
-              <Badge tone="yellow">{statusName(state.data.status)}</Badge>
+              <Badge tone="yellow">{statusName(shownStatus)}</Badge>
             </div>
 
             {/* progress track */}
@@ -196,12 +205,12 @@ export default function Track() {
               <div className="relative h-1.5 rounded-pill bg-cream">
                 <div
                   className="absolute inset-y-0 start-0 rounded-pill bg-red-600 transition-all duration-3 ease-out"
-                  style={{ width: `${((statusIdx(state.data.status) + 1) / steps.length) * 100}%` }}
+                  style={{ width: `${((statusIdx(shownStatus) + 1) / steps.length) * 100}%` }}
                 />
               </div>
               <ol className="mt-4 grid grid-cols-4 gap-1 text-center">
                 {steps.map((o, i) => {
-                  const active = i <= statusIdx(state.data.status)
+                  const active = i <= statusIdx(shownStatus)
                   return (
                     <li key={o.id} className="flex flex-col items-center gap-1.5">
                       <span className={`flex h-8 w-8 items-center justify-center rounded-full border-2 font-display text-cap font-bold ${active ? 'border-red-600 bg-red-600 text-white' : 'border-line bg-paper text-ink-mute'}`}>

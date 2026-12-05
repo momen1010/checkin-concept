@@ -35,7 +35,7 @@ export default function InstallPrompt() {
   }
 
   return (
-    <div className="fixed start-3 top-20 z-40 w-[min(20rem,calc(100vw-1.5rem))] rounded-lg border border-line bg-paper p-3 shadow-lg">
+    <div className="fixed start-3 bottom-4 z-40 w-[min(20rem,calc(100vw-1.5rem))] rounded-lg border border-line bg-paper p-3 shadow-lg">
       <div className="flex items-start gap-2">
         <img src="/images/icon-192.png" alt="" className="h-9 w-9 rounded-md" />
         <div className="min-w-0 flex-1">
