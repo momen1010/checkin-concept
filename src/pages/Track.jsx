@@ -32,7 +32,8 @@ export default function Track() {
     const snap = await getDoc(doc(db, 'track', trackCode.trim().toUpperCase()))
     if (!snap.exists()) return null
     const data = snap.data()
-    const clean = (v) => v.replace(/[\s-]/g, '')
+    // last 10 digits, so +201119346488 and 01119346488 match
+    const clean = (v) => String(v || '').replace(/\D/g, '').slice(-10)
     if (clean(data.phone || '') !== clean(userPhone.trim())) return null
     return data
   }
