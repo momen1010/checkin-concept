@@ -35,7 +35,7 @@ export default function App() {
             <Route path="/design" element={<DesignSystem />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="/track" element={<Track />} />
-            <Route path="/driver" element={<Driver />} />
+            <Route path="/d/:token" element={<Driver />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </main>

@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email in ['momen@checkin-momen.app', 'memo70931@gmail.com']
+        && request.auth.token.email_verified == true;
+    }
+    function isDriverOf(orderId) {
+      return request.auth != null
+        && request.auth.token.driver == true
+        && request.auth.token.orderId == orderId;
+    }
+    match /menu/{doc} { allow read: if true; allow write: if isAdmin(); }
+    match /offers/{doc} { allow read: if true; allow write: if isAdmin(); }
+
+    // public order creation, with a fixed shape; only the admin or the assigned
+    // driver can read an order back
+    match /orders/{doc} {
+      allow create: if request.resource.data.keys().hasOnly(
+          ['lines', 'subtotal', 'deliveryFee', 'total', 'customer', 'trackCode', 'status', 'createdAt'])
+        && request.resource.data.status == 'new'
+        && request.resource.data.total is number
+        && request.resource.data.total >= 0 && request.resource.data.total < 100000;
+      allow read: if isAdmin() || isDriverOf(doc);
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // tracking docs hold only a phone hash; the lookup runs on the server
+    match /track/{code} {
+      allow create: if request.resource.data.keys().hasOnly(['status', 'phoneHash', 'updatedAt'])
+        && request.resource.data.phoneHash is string
+        && request.resource.data.phoneHash.size() == 64;
+      allow read, update: if isAdmin();
+      allow list, delete: if false;
+    }
+
+    match /insights/{doc} { allow read: if true; allow write: if isAdmin(); }
+
+    // live driver position: only the driver assigned to this order may write it
+    match /deliveries/{orderId} {
+      allow read: if isAdmin() || isDriverOf(orderId);
+      allow create, update: if isDriverOf(orderId)
+        && request.resource.data.keys().hasOnly(['lat', 'lng', 'stage', 'at', 'expireAt', 'updatedAt'])
+        && request.resource.data.stage in ['heading', 'arrived']
+        && (!('lat' in request.resource.data) || (request.resource.data.lat is number && request.resource.data.lng is number));
+      allow delete: if isAdmin();
+      allow list: if false;
+    }
+
+    // driver link tokens: written by the admin, read only by the server
+    match /dispatch/{id} { allow read, write: if isAdmin(); }
+
+    // push subscriptions: write-only from the browser, read by the server
+    match /push/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['endpoint', 'keys', 'code', 'createdAt', 'expireAt'])
+        && request.resource.data.endpoint is string
+        && request.resource.data.code is string;
+      allow update: if request.resource.data.endpoint == resource.data.endpoint
+        && request.resource.data.keys().hasOnly(['endpoint', 'keys', 'code', 'createdAt', 'expireAt']);
+      allow read, delete: if false;
+    }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}

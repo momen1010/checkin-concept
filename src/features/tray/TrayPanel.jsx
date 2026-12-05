@@ -7,6 +7,7 @@ import { site } from '@/config/site.js'
 import { branches } from '@/data/menu.js'
 import { useMenu } from '@/lib/useMenu.js'
 import { pickUpsells } from '@/lib/upsell.js'
+import { newOrderCode, phoneHash } from '@/lib/codes.js'
 import AlsoOrdered from '@/components/AlsoOrdered.jsx'
 import { useTray } from './TrayContext.jsx'
 
@@ -65,7 +66,8 @@ export default function TrayPanel() {
     setOrderState({ status: 'sending', id: null })
     try {
       const { collection, addDoc, serverTimestamp } = await import('firebase/firestore')
-      const code = Math.random().toString(36).slice(2, 8).toUpperCase()
+      const code = newOrderCode(8)
+      const hashed = await phoneHash(form.phone)
       const ref = await addDoc(collection(db, 'orders'), {
         lines: list.map(({ item, qty }) => ({
           id: item.id,
@@ -84,9 +86,10 @@ export default function TrayPanel() {
         createdAt: serverTimestamp(),
       })
       const { doc, setDoc } = await import('firebase/firestore')
+      // only a hash of the phone is stored: the lookup itself runs on the server
       await setDoc(doc(db, 'track', code), {
         status: 'new',
-        phone: form.phone.trim(),
+        phoneHash: hashed,
         updatedAt: serverTimestamp(),
       })
       try {

@@ -1,9 +1,10 @@
 /**
  * Firebase bootstrap — reads config from VITE_FB_* env vars.
- * Exports null db when not configured: the site then runs fully on bundled data.
+ * Exports null db/auth when not configured: the site then runs fully on bundled data.
  */
 import { initializeApp } from 'firebase/app'
 import { getFirestore } from 'firebase/firestore'
+import { getAuth } from 'firebase/auth'
 
 const cfg = {
   apiKey: import.meta.env.VITE_FB_API_KEY,
@@ -18,3 +19,4 @@ export const isFirebaseConfigured = Boolean(cfg.apiKey && cfg.projectId && cfg.a
 
 export const app = isFirebaseConfigured ? initializeApp(cfg) : null
 export const db = app ? getFirestore(app) : null
+export const auth = app ? getAuth(app) : null

@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Button from '@/design/components/Button.jsx'
 import Badge from '@/design/components/Badge.jsx'
 import PriceTag from '@/design/components/PriceTag.jsx'
-import { db } from '@/lib/firebase.js'
+import { db, auth } from '@/lib/firebase.js'
+import { randomToken, sha256Hex } from '@/lib/codes.js'
 import { orderStatuses, site } from '@/config/site.js'
 import { computeInsights, saveInsights } from '@/lib/insights.js'
 
@@ -72,22 +73,17 @@ function printTicket(o) {
   setTimeout(() => w.print(), 300)
 }
 
-/** Secret driver link: the order details live in the URL fragment (never stored
- *  where the public could read them), the map reads the code. */
-function driverLink(o) {
-  const payload = {
-    c: o.trackCode || o.id.slice(0, 6).toUpperCase(),
-    n: o.customer?.name || '',
-    p: o.customer?.phone || '',
-    a: o.customer?.address || '',
-    b: o.customer?.branch || '',
-    t: Math.round(Number(o.total) || 0),
-  }
-  const bytes = new TextEncoder().encode(JSON.stringify(payload))
-  let bin = ''
-  bytes.forEach((b) => { bin += String.fromCharCode(b) })
-  const b64 = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
-  return `${site.url}/driver#${b64}`
+/** Driver link: a random short-lived token. The customer's details stay in the
+ *  order; the driver gets them only after the server trades the token for a
+ *  session that can see that one order. */
+async function makeDriverLink(o) {
+  const { doc, setDoc, updateDoc, serverTimestamp } = await import('firebase/firestore')
+  const token = randomToken(32)
+  const hash = await sha256Hex(token)
+  const expiresAt = Date.now() + 4 * 3600000
+  await setDoc(doc(db, 'dispatch', hash), { orderId: o.id, createdAt: serverTimestamp(), expiresAt, revoked: false })
+  await updateDoc(doc(db, 'orders', o.id), { driverLinkHash: hash, driverLinkExpiresAt: expiresAt })
+  return `${site.url}/d/${token}`
 }
 
 /** OrdersAdmin — live order board: today's numbers, new-order alert, ticket print. */
@@ -168,16 +164,43 @@ export default function OrdersAdmin() {
     const order = docs?.find((d) => d.id === id)
     if (order?.trackCode) {
       await setDoc(doc(db, 'track', order.trackCode), { status, updatedAt: serverTimestamp() }, { merge: true })
+      // push to every device watching this order (works with the app closed)
+      try {
+        const idToken = await auth?.currentUser?.getIdToken()
+        if (idToken) {
+          await fetch('/api/notify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+            body: JSON.stringify({ code: order.trackCode, status }),
+          })
+        }
+      } catch { /* notification is best effort */ }
     }
     reload()
   }
 
   const copyDriver = async (o) => {
     try {
-      await navigator.clipboard.writeText(driverLink(o))
+      const url = await makeDriverLink(o)
+      await navigator.clipboard.writeText(url)
       setCopied(o.id)
       setTimeout(() => setCopied(null), 1800)
-    } catch { /* clipboard blocked */ }
+      reload()
+    } catch {
+      setInsightNote('مش قادرين نعمل لينك السواق')
+      setTimeout(() => setInsightNote(''), 3000)
+    }
+  }
+
+  const revokeDriver = async (o) => {
+    if (!o.driverLinkHash) return
+    try {
+      const { doc, setDoc } = await import('firebase/firestore')
+      await setDoc(doc(db, 'dispatch', o.driverLinkHash), { revoked: true }, { merge: true })
+      setInsightNote('اتلغى لينك السواق')
+      setTimeout(() => setInsightNote(''), 3000)
+      reload()
+    } catch { /* ignore */ }
   }
 
   const refreshInsights = async () => {
@@ -268,6 +291,9 @@ export default function OrdersAdmin() {
                   <Button size="sm" variant="yellow" onClick={() => copyDriver(o)}>
                     {copied === o.id ? 'اتنسخ ✓' : 'لينك السواق'}
                   </Button>
+                  {o.driverLinkHash && (
+                    <Button size="sm" variant="ghost" onClick={() => revokeDriver(o)}>ألغي اللينك</Button>
+                  )}
                   <Button size="sm" variant="outline" onClick={() => printTicket(o)}>طباعة</Button>
                 </div>
               </div>

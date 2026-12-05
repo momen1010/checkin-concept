@@ -1,33 +1,27 @@
 import { useEffect, useRef, useState } from 'react'
+import { useParams } from 'react-router-dom'
 import SectionHeading from '@/design/components/SectionHeading.jsx'
 import Badge from '@/design/components/Badge.jsx'
 import Button from '@/design/components/Button.jsx'
 import LiveMap from '@/components/LiveMap.jsx'
-import { db } from '@/lib/firebase.js'
+import { db, auth } from '@/lib/firebase.js'
 
-const inputCls =
-  'w-full rounded-md border border-line bg-paper px-4 py-2.5 font-body text-b1 text-ink placeholder:text-ink-mute focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600/20'
+const SHARE_MS = 10000
 
-/** The driver link the owner sends on WhatsApp carries the order details in the
- *  URL fragment, so nothing private is ever stored where anyone can read it. */
-function readPayload() {
-  try {
-    const raw = window.location.hash.replace(/^#/, '')
-    if (!raw) return null
-    const b64 = raw.replace(/-/g, '+').replace(/_/g, '/')
-    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
-    const p = JSON.parse(new TextDecoder().decode(bytes))
-    return p && p.c ? p : null
-  } catch {
-    return null
-  }
+const fmtLeft = (ms) => {
+  if (ms <= 0) return 'خلص'
+  const h = Math.floor(ms / 3600000)
+  const m = Math.round((ms % 3600000) / 60000)
+  return h > 0 ? `${h} ساعة و${m} دقيقة` : `${m} دقيقة`
 }
 
-/** Driver — phone page for whoever is delivering: one tap to start, live location,
- *  one tap when the order is handed over. No login, no app. */
+/** Driver — the link the owner sends is a short-lived token (/d/<token>), not a
+ *  data blob. The server trades it for a session that can see only this order. */
 export default function Driver() {
-  const [payload] = useState(readPayload)
-  const [code, setCode] = useState(payload?.c || '')
+  const { token } = useParams()
+  const [phase, setPhase] = useState('opening') // opening | ready | invalid | expired
+  const [order, setOrder] = useState(null)
+  const [expiresAt, setExpiresAt] = useState(null)
   const [stage, setStage] = useState(null)
   const [pos, setPos] = useState(null)
   const [watching, setWatching] = useState(false)
@@ -36,14 +30,58 @@ export default function Driver() {
   const watchId = useRef(null)
   const lastSent = useRef(0)
 
-  const orderCode = (code || '').trim().toUpperCase()
+  useEffect(() => {
+    let alive = true
+    const open = async () => {
+      try {
+        const res = await fetch('/api/driver-session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token }),
+        })
+        const data = await res.json().catch(() => ({}))
+        if (!alive) return
+        if (!res.ok) {
+          setPhase(res.status === 410 ? 'expired' : 'invalid')
+          return
+        }
+        if (auth) {
+          const { signInWithCustomToken } = await import('firebase/auth')
+          await signInWithCustomToken(auth, data.token)
+        }
+        const { doc, getDoc } = await import('firebase/firestore')
+        const snap = await getDoc(doc(db, 'orders', data.orderId))
+        if (!alive) return
+        setOrder(snap.exists() ? { id: snap.id, ...snap.data() } : null)
+        setExpiresAt(Number(data.expiresAt) || null)
+        setPhase('ready')
+      } catch {
+        if (alive) setPhase('invalid')
+      }
+    }
+    open()
+    return () => { alive = false }
+  }, [token])
 
   useEffect(() => () => { if (watchId.current != null) navigator.geolocation.clearWatch(watchId.current) }, [])
 
+  // stop sharing by itself when the link expires
+  useEffect(() => {
+    if (!expiresAt) return undefined
+    const left = expiresAt - Date.now()
+    if (left <= 0) return undefined
+    const t = setTimeout(() => {
+      if (watchId.current != null) { navigator.geolocation.clearWatch(watchId.current); watchId.current = null }
+      setWatching(false)
+      setPhase('expired')
+    }, left)
+    return () => clearTimeout(t)
+  }, [expiresAt])
+
   const push = async (patch) => {
-    if (!db || !orderCode) return
+    if (!db || !order) return
     const { doc, setDoc, serverTimestamp } = await import('firebase/firestore')
-    await setDoc(doc(db, 'deliveries', orderCode), { ...patch, updatedAt: serverTimestamp() }, { merge: true })
+    await setDoc(doc(db, 'deliveries', order.id), { ...patch, updatedAt: serverTimestamp() }, { merge: true })
   }
 
   const startWatch = () => {
@@ -54,9 +92,9 @@ export default function Driver() {
         const next = { lat: Number(p.coords.latitude.toFixed(6)), lng: Number(p.coords.longitude.toFixed(6)), at: Date.now() }
         setPos(next)
         setErr('')
-        if (Date.now() - lastSent.current > 10000) {
+        if (Date.now() - lastSent.current > SHARE_MS) {
           lastSent.current = Date.now()
-          push({ ...next, stage: 'heading' }).catch(() => {})
+          push({ ...next, stage: 'heading', expireAt: Date.now() + 6 * 3600000 }).catch(() => {})
         }
       },
       () => setErr('مش قادرين نجيب موقعك — اسمح للمتصفح بالوصول للموقع.'),
@@ -66,20 +104,19 @@ export default function Driver() {
   }
 
   const begin = async () => {
-    if (!orderCode) { setErr('اكتب كود الطلب الأول.'); return }
     setBusy(true)
     try {
-      await push({ stage: 'heading', at: Date.now() })
+      await push({ stage: 'heading', at: Date.now(), expireAt: Date.now() + 6 * 3600000 })
       setStage('heading')
       startWatch()
-    } catch { setErr('مش قادرين نبدأ — جرّب تاني.') }
+    } catch { setErr('مش قادرين نبدأ — اللينك ممكن يكون خلص.') }
     setBusy(false)
   }
 
   const arrived = async () => {
     setBusy(true)
     try {
-      await push({ stage: 'arrived', at: Date.now(), ...(pos || {}) })
+      await push({ stage: 'arrived', at: Date.now(), ...(pos || {}), expireAt: Date.now() + 30 * 60000 })
       setStage('arrived')
       if (watchId.current != null) { navigator.geolocation.clearWatch(watchId.current); watchId.current = null }
       setWatching(false)
@@ -92,9 +129,37 @@ export default function Driver() {
     setWatching(false)
   }
 
-  const mapsHref = payload?.a
-    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(payload.a)}`
+  const mapsHref = order?.customer?.address
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(order.customer.address)}`
     : null
+
+  if (phase === 'opening') {
+    return (
+      <main className="bg-cream py-section">
+        <div className="shell max-w-xl text-center">
+          <p className="text-b1 text-ink-mute">بنجهّز الطلب…</p>
+        </div>
+      </main>
+    )
+  }
+
+  if (phase === 'invalid' || phase === 'expired') {
+    return (
+      <main className="bg-cream py-section">
+        <div className="shell max-w-xl">
+          <SectionHeading eyebrow="للسواق" title={phase === 'expired' ? 'اللينك خلص' : 'اللينك مش صالح'} />
+          <p className="mt-4 rounded-lg border border-line bg-paper p-5 text-b1 text-ink-soft">
+            {phase === 'expired'
+              ? 'اللينك ده كان مخصص لطلب واحد ومدته خلصت. كلّم المطعم يبعتلك لينك جديد.'
+              : 'اللينك ده مش شغال أو اتلغى. كلّم المطعم يبعتلك لينك جديد.'}
+          </p>
+        </div>
+      </main>
+    )
+  }
+
+  const c = order?.customer || {}
+  const left = expiresAt ? expiresAt - Date.now() : null
 
   return (
     <main className="bg-cream py-section">
@@ -102,48 +167,43 @@ export default function Driver() {
         <SectionHeading
           eyebrow="للسواق"
           title="توصيل طلب"
-          lead="افتح اللينك اللي وصلك، اضغط ابدأ التوصيل، وسيب الصفحة مفتوحة عشان العميل يشوف مكانك."
+          lead="اضغط ابدأ التوصيل وسيب الصفحة مفتوحة، العميل هيشوف مكانك على الخريطة."
         />
 
-        {!payload && (
-          <div className="mt-8 rounded-lg border border-line bg-paper p-5">
-            <label htmlFor="drv-code" className="mb-1 block text-b2 font-semibold">كود الطلب</label>
-            <input id="drv-code" className={inputCls} value={code} onChange={(e) => setCode(e.target.value)} placeholder="K7P2QX" dir="ltr" autoComplete="off" />
-            <p className="mt-2 text-cap text-ink-mute">لو معاك اللينك الكامل من المطعم، العنوان والتفاصيل هتظهر لوحدها.</p>
+        <div className="mt-8 rounded-lg border border-line bg-paper p-5 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="num font-display text-h2 font-extrabold" dir="ltr">#{order?.trackCode || order?.id?.slice(0, 8)}</span>
+            <Badge tone={stage === 'arrived' ? 'green' : stage === 'heading' ? 'red' : 'yellow'}>
+              {stage === 'arrived' ? 'اتسلّم' : stage === 'heading' ? 'في الطريق' : 'لسه مبدأش'}
+            </Badge>
           </div>
-        )}
-
-        {payload && (
-          <div className="mt-8 rounded-lg border border-line bg-paper p-5 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="num font-display text-h2 font-extrabold" dir="ltr">#{payload.c}</span>
-              <Badge tone={stage === 'arrived' ? 'green' : stage === 'heading' ? 'red' : 'yellow'}>
-                {stage === 'arrived' ? 'اتسلّم' : stage === 'heading' ? 'في الطريق' : 'لسه مبدأش'}
-              </Badge>
+          <dl className="mt-4 space-y-2 text-b1">
+            <div className="flex justify-between gap-3"><dt className="text-ink-mute">العميل</dt><dd className="font-semibold">{c.name || '—'}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-ink-mute">الموبايل</dt>
+              <dd>{c.phone ? <a className="num font-semibold text-red-600 underline" dir="ltr" href={`tel:${c.phone}`}>{c.phone}</a> : '—'}</dd>
             </div>
-            <dl className="mt-4 space-y-2 text-b1">
-              <div className="flex justify-between gap-3"><dt className="text-ink-mute">العميل</dt><dd className="font-semibold">{payload.n || '—'}</dd></div>
-              <div className="flex justify-between gap-3"><dt className="text-ink-mute">الموبايل</dt>
-                <dd>{payload.p ? <a className="num font-semibold text-red-600 underline" dir="ltr" href={`tel:${payload.p}`}>{payload.p}</a> : '—'}</dd>
-              </div>
-              <div className="flex justify-between gap-3"><dt className="text-ink-mute">الفرع</dt><dd className="font-semibold">{payload.b || '—'}</dd></div>
-              <div className="flex flex-col gap-1"><dt className="text-ink-mute">العنوان</dt><dd className="font-semibold leading-relaxed">{payload.a || '—'}</dd></div>
-              {payload.t ? <div className="flex justify-between gap-3"><dt className="text-ink-mute">الإجمالي</dt><dd className="num font-bold">{payload.t} ج.م (كاش)</dd></div> : null}
-            </dl>
-            {mapsHref && (
-              <a href={mapsHref} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-b2 font-bold text-red-600">
-                افتح العنوان على خرائط جوجل
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M18 13v6H6V6h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
-              </a>
-            )}
-          </div>
-        )}
+            <div className="flex justify-between gap-3"><dt className="text-ink-mute">الفرع</dt><dd className="font-semibold">{c.branch || '—'}</dd></div>
+            <div className="flex flex-col gap-1"><dt className="text-ink-mute">العنوان</dt><dd className="font-semibold leading-relaxed">{c.address || '—'}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-ink-mute">الإجمالي</dt><dd className="num font-bold">{Math.round(Number(order?.total) || 0)} ج.م (كاش)</dd></div>
+          </dl>
+          {mapsHref && (
+            <a href={mapsHref} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-b2 font-bold text-red-600">
+              افتح العنوان على خرائط جوجل
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M18 13v6H6V6h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
+            </a>
+          )}
+          {left != null && (
+            <p className="mt-4 border-t border-line pt-3 text-cap text-ink-mute">
+              اللينك ده للطلب ده بس، وبيقفل بعد {fmtLeft(left)}.
+            </p>
+          )}
+        </div>
 
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
-          <Button variant="primary" onClick={begin} disabled={busy || !orderCode}>
+          <Button variant="primary" onClick={begin} disabled={busy}>
             {stage === 'heading' ? 'إعادة تشغيل المشاركة' : 'ابدأ التوصيل'}
           </Button>
-          <Button variant="yellow" onClick={arrived} disabled={busy || !orderCode || stage === 'arrived'}>
+          <Button variant="yellow" onClick={arrived} disabled={busy || stage === 'arrived'}>
             وصلت للعميل
           </Button>
         </div>
@@ -156,7 +216,7 @@ export default function Driver() {
           <div className="mt-5">
             <LiveMap center={pos} zoom={16} markers={[{ lat: pos.lat, lng: pos.lng, tone: '#B61115', label: 'مكانك' }]} height={200} />
             <p className="mt-2 text-cap text-ink-mute">
-              {watching ? 'موقعك بيتبعت للعميل كل ١٠ ثواني.' : 'مشاركة الموقع متوقفة.'}
+              {watching ? 'موقعك بيتبعت للعميل كل ١٠ ثواني، وبيوقف لوحده لما اللينك يخلص أو تسجّل الوصول.' : 'مشاركة الموقع متوقفة.'}
             </p>
           </div>
         )}
