@@ -1,8 +1,5 @@
 /** POST /api/notify { code, status } (admin only) → Web Push to that order's devices. */
-import { createRequire } from 'node:module'
-
-const require = createRequire(import.meta.url)
-const webpush = require('web-push')
+import * as webpush from 'web-push'
 import { fsQuery, fsDelete, json, requireAdmin, STATUS_NAMES } from './_lib.js'
 
 export default async function handler(req, res) {
