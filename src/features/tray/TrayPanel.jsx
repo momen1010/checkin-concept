@@ -58,7 +58,7 @@ export default function TrayPanel() {
     (form.phone ? `\nالموبايل: ${form.phone}` : '') +
     (form.address ? `\nالعنوان: ${form.address}` : '') +
     (form.notes ? `\nملاحظات: ${form.notes}` : '') +
-    (trackLink ? `\n\nشوف طلبك وصل فين 👇\n${trackLink}` : '')
+    (trackLink ? `\n\nشوف طلبك وصل فين:\n${trackLink}` : '')
 
   const copyOrder = async () => {
     try {
