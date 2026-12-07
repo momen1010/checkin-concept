@@ -29,7 +29,7 @@ export default function OffersSection() {
           lead="عروض المطعم الرسمية — اختار عرضك وأضفه للطلب بنفس سعره."
         />
 
-        <Stagger className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Stagger className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {offers.map((o) => {
             const price = offerPriceOf(o)
             const old = oldPriceOf(o)

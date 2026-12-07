@@ -218,7 +218,7 @@ export default function OrdersAdmin() {
 
   return (
     <div>
-      <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[
           ['طلبات النهاردة', money(stats.count), 'طلب'],
           ['إيراد النهاردة', money(stats.revenue), 'ج.م'],

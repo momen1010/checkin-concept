@@ -6,7 +6,7 @@ export default function Footer() {
   return (
     <footer className="grain border-t border-ink/20 bg-ink py-12 text-cream">
       <div className="shell">
-        <div className="grid gap-10 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
           <div>
             <Wordmark onDark />
             <p className="mt-4 max-w-xs text-b2 text-cream/60">

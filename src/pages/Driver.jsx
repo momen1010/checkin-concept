@@ -209,7 +209,7 @@ export default function Driver() {
           )}
         </div>
 
-        <div className="mt-4 grid gap-2 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
           <Button variant="primary" onClick={begin} disabled={busy}>
             {stage === 'heading' ? 'إعادة تشغيل المشاركة' : 'ابدأ التوصيل'}
           </Button>

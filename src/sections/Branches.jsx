@@ -13,7 +13,7 @@ export default function Branches() {
           title="قريبين منك"
           lead="اطلب من أقرب فرع ليك، أو استلم طلبك بنفسك."
         />
-        <Stagger className="mt-10 grid gap-4 md:grid-cols-3">
+        <Stagger className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
           {branches.map((b) => (
             <StaggerItem key={b.name}>
               <div className="flex h-full flex-col rounded-lg border border-line bg-cream p-6 transition-all duration-2 ease-std hover:-translate-y-0.5 hover:shadow-md">

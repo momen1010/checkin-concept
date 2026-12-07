@@ -78,7 +78,7 @@ export default function MenuBoard({ full = false }) {
           role="tabpanel"
           id={`panel-${cat}`}
           aria-labelledby={`tab-${cat}`}
-          className="mt-6 grid gap-4 sm:grid-cols-2"
+          className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2"
         >
           {(full ? list : list.slice(0, 8)).map((item) => <MenuItemCard key={item.id} item={item} layout="row" />)}
         </div>

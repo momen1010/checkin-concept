@@ -32,16 +32,17 @@ export default function MenuItemCard({ item, layout = 'card' }) {
 
   if (layout === 'row') {
     return (
-      <div className="group flex items-center gap-4 rounded-lg border border-line bg-paper p-3 transition-all duration-2 ease-std hover:-translate-y-0.5 hover:shadow-md">
-        <img src={item.img} alt={item.name} loading="lazy" className="h-16 w-16 shrink-0 rounded-md object-cover" />
+      <div className="group flex min-w-0 items-center gap-3 rounded-lg border border-line bg-paper p-3 transition-all duration-2 ease-std hover:-translate-y-0.5 hover:shadow-md sm:gap-4">
+        <img src={item.img} alt={item.name} loading="lazy" className="h-14 w-14 shrink-0 rounded-md object-cover sm:h-16 sm:w-16" />
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <h3 className="truncate font-display text-h3 font-bold">{item.name}</h3>
-            {soldOut && <Badge tone="soft">خلصان</Badge>}
-            {!soldOut && sale && <Badge tone="red">عرض</Badge>}
-            {!soldOut && !sale && item.badge && <Badge tone="yellow">{item.badge}</Badge>}
+          <h3 className="truncate font-display text-h3 font-bold">{item.name}</h3>
+          {/* the badge rides the second line so a long dish name keeps the full width */}
+          <div className="mt-0.5 flex min-w-0 items-center gap-2">
+            {soldOut && <Badge tone="soft" className="shrink-0 whitespace-nowrap">خلصان</Badge>}
+            {!soldOut && sale && <Badge tone="red" className="shrink-0 whitespace-nowrap">عرض</Badge>}
+            {!soldOut && !sale && item.badge && <Badge tone="yellow" className="shrink-0 whitespace-nowrap">{item.badge}</Badge>}
+            <p className="min-w-0 truncate text-b2 text-ink-mute">{item.desc}</p>
           </div>
-          <p className="mt-0.5 line-clamp-1 text-b2 text-ink-mute">{item.desc}</p>
         </div>
         <div className="flex shrink-0 flex-col items-end">
           {sale && <OldPrice />}
