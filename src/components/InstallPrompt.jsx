@@ -34,15 +34,24 @@ export default function InstallPrompt() {
     }
   }, [])
 
-  // a meaningful scroll: past the hero and the first band, never on the first screen
+  // only once the visitor is down by the footer: a meaningful scroll, and a spot
+  // where the bar cannot land on a photo or a menu card
   useEffect(() => {
     if (!evt) return undefined
     const onScroll = () => {
-      if (window.scrollY > Math.max(window.innerHeight, 640)) setScrolled(true)
+      const doc = document.documentElement
+      const fromBottom = doc.scrollHeight - (window.scrollY + window.innerHeight)
+      if (window.scrollY > Math.max(window.innerHeight, 640) && fromBottom < window.innerHeight * 1.1) {
+        setScrolled(true)
+      }
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
   }, [evt])
 
   const shown = scrolled && Boolean(evt) && count === 0
