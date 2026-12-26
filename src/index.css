@@ -16,7 +16,9 @@
   body {
     @apply bg-cream font-body text-ink antialiased;
     min-height: 100dvh;
-    overflow-x: hidden;
+    /* clip, not hidden: hidden makes the body a scroll container and stops
+       the sticky header and the docked menu tabs from sticking */
+    overflow-x: clip;
   }
   h1, h2, h3, h4 {
     @apply font-display;
