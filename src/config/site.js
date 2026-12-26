@@ -9,7 +9,7 @@ export const site = {
   name: 'مطعم الشريعي',
   nameEn: 'elshre3y',
   tagline: 'راعي اللمة الخلوة',
-  url: 'https://checkin-concept.vercel.app', // PLACEHOLDER until custom domain
+  url: 'https://elshre3y.vercel.app',
   currency: 'ج.م',
   // Real restaurant contacts (from the owner):
   phone: '01119346488',        // restaurant hotline — call button & branches
