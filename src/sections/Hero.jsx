@@ -29,7 +29,7 @@ export default function Hero() {
         {/* Type block */}
         <div className="relative z-10 lg:col-span-6">
           <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, ease }}>
-            <span className="sticker -rotate-2">المعنى الحقيقي #للفرايد-تشيكن</span>
+            <span className="sticker -rotate-2">راعي اللمة الخلوة</span>
           </motion.div>
 
           <motion.h1
