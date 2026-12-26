@@ -303,7 +303,6 @@ export const branches = [
   {
     name: 'مركز الفشن',
     area: 'مركز الفشن',
-    hours: 'مفتوحين ٢٤ ساعة',
     phone: '01119346488',
     services: ['دليفري', 'استلام من الفرع'],
     map: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('مركز الفشن'),
