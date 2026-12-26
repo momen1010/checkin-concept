@@ -62,9 +62,15 @@ export default function FoodGallery() {
           <div className="col-span-12 lg:col-span-7">
             <Frame shot={feature} ratio="aspect-[4/3] sm:aspect-[16/11]" />
           </div>
-          <div className="col-span-12 grid grid-cols-2 gap-2.5 sm:gap-3 lg:col-span-5 lg:grid-cols-1">
+          <div className="col-span-12 grid grid-cols-2 gap-2.5 sm:gap-3 lg:col-span-5 lg:grid-cols-1 lg:grid-rows-2">
             {pair.map((s, i) => (
-              <Frame key={s.img} shot={s} ratio="aspect-[4/3] lg:aspect-[16/11]" delay={0.05 + i * 0.05} />
+              <Frame
+                key={s.img}
+                shot={s}
+                ratio="aspect-[4/3] lg:aspect-auto lg:h-full"
+                className="lg:h-full"
+                delay={0.05 + i * 0.05}
+              />
             ))}
           </div>
           {row.map((s, i) => (
