@@ -10,7 +10,7 @@ export default function Footer() {
           <div>
             <Wordmark onDark />
             <p className="mt-4 max-w-xs text-b2 text-cream/60">
-              فرايد تشيكن بيتعمل صح: تتبيلة ١٢ ساعة، تحمير مزدوج، وصوصات بيت الصنع.
+              مطعم الشريعي — فطائر وبيتزا وشاورما وكريب وحواوشي، من قلب مركز الفشن.
             </p>
           </div>
           <nav aria-label="لينكات سريعة" className="flex flex-col gap-2 text-b1">
@@ -22,7 +22,7 @@ export default function Footer() {
           <div className="text-b2 text-cream/60">
             <span className="mb-2 block text-cap font-semibold uppercase tracking-[0.18em] text-yellow-400">عن المشروع</span>
             <p>
-              فراید تشيكن بجد: متبلة ١٢ ساعة، محمرة على دفعتين، وصوصات بيت الصنع.
+              مطعم الشريعي — راعي اللمة الخلوة. اطلب على 01119346488.
             </p>
           </div>
         </div>
