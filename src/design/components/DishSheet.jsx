@@ -119,7 +119,7 @@ export default function DishSheet({ item, menu = [], onClose }) {
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto overscroll-contain px-5 pb-5">
+            <div className="flex-1 overflow-y-auto overscroll-contain px-5 pb-24">
               <ItemImage src={photoFor(item || {})} name={item?.name} eager className="aspect-[16/10] w-full rounded-lg" />
 
               <div className="mt-4 flex items-center justify-between gap-3">
@@ -130,7 +130,7 @@ export default function DishSheet({ item, menu = [], onClose }) {
               {item?.sizes && (
                 <div className="mt-4">
                   <p className="mb-2 text-b2 font-semibold">الحجم</p>
-                  <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="الحجم">
+                  <div className={`grid gap-2 ${item.sizes.length > 3 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'}`} role="radiogroup" aria-label="الحجم">
                     {item.sizes.map((sz, i) => (
                       <button
                         key={sz.label}
@@ -138,10 +138,10 @@ export default function DishSheet({ item, menu = [], onClose }) {
                         role="radio"
                         aria-checked={i === sizeIdx}
                         onClick={() => setSizeIdx(i)}
-                        className={`rounded-md border-2 px-3 py-2 text-center transition-colors duration-2 ${i === sizeIdx ? 'border-red-600 bg-red-600 text-white' : 'border-line bg-paper text-ink-soft hover:border-ink'}`}
+                        className={`flex min-h-[3.5rem] flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-md border-2 px-2 py-2 text-center transition-colors duration-2 ${i === sizeIdx ? 'border-red-600 bg-red-600 text-white' : 'border-line bg-paper text-ink-soft hover:border-ink'}`}
                       >
-                        <span className="block font-display text-b2 font-bold">{sz.label}</span>
-                        <span className="num block text-cap opacity-80">{egp(sz.price)} ج.م</span>
+                        <span className="block font-display text-b2 font-bold leading-tight">{sz.label}</span>
+                        <span className="num block text-cap leading-tight opacity-80">{egp(sz.price)} ج.م</span>
                       </button>
                     ))}
                   </div>
@@ -171,7 +171,7 @@ export default function DishSheet({ item, menu = [], onClose }) {
               )}
             </div>
 
-            <div className="border-t border-line bg-cream px-5 py-3">
+            <div className="border-t border-line bg-cream px-5 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3">
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1 rounded-pill border border-line bg-paper p-1">
                   <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="قلل الكمية" className="flex h-9 w-9 items-center justify-center rounded-pill font-bold transition-colors hover:bg-cream">−</button>
