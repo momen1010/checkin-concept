@@ -16,7 +16,6 @@ export const site = {
   whatsapp: '201119346488',     // WhatsApp orders go to the owner's number
   address: 'مركز الفشن',        // the only address the owner has given so far
   deliveryFee: 30,             // EGP, flat
-  hours: 'مفتوحين ٢٤ ساعة',
 }
 
 /** Order statuses used by the admin dashboard. */
