@@ -1,5 +1,6 @@
 import Hero from '@/sections/Hero.jsx'
 import Ticker from '@/sections/Ticker.jsx'
+import FoodGallery from '@/sections/FoodGallery.jsx'
 import SignatureRail from '@/sections/SignatureRail.jsx'
 import MenuBoard from '@/sections/MenuBoard.jsx'
 import OffersSection from '@/sections/OffersSection.jsx'
@@ -12,6 +13,7 @@ export default function Home() {
     <>
       <Hero />
       <Ticker />
+      <FoodGallery />
       <OffersSection />
       <MenuBoard />
       <SignatureRail />
