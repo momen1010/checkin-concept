@@ -1,7 +1,7 @@
 /* elshre3y service worker — installable app + fast repeat visits.
    Strategy: network-first for pages (falls back to the cached shell / offline page),
    stale-while-revalidate for same-origin assets, passthrough for tiles & fonts. */
-const VERSION = 'elshre3y-v1'
+const VERSION = 'elshre3y-v2'
 const SHELL = `${VERSION}-shell`
 const ASSETS = `${VERSION}-assets`
 const SHELL_URLS = ['/', '/offline.html', '/manifest.webmanifest', '/images/icon-192.png', '/images/icon-512.png']
