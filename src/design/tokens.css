@@ -24,13 +24,13 @@
 
   /* --- Colour: neutrals (warm, never pure grey) ------------
      The page canvas is the sign's yellow, held back to a pale
-     wash so long body text stays comfortable (17.4:1 with ink). */
-  --ci-cream: #FFF8DE; /* page canvas */
+     wash so long body text stays comfortable (15.9:1 with ink). */
+  --ci-cream: #FFF4CC; /* page canvas */
   --ci-paper: #FFFDF2; /* cards */
   --ci-ink: #1A1206;   /* text */
   --ci-ink-soft: #4B3D22;
   --ci-ink-mute: #6B5A38;
-  --ci-line: #F0DFB0;
+  --ci-line: #F2E1A6;
 
   /* --- Typography ------------------------------------------
      Display: Baloo Bhaijaan 2 (Arabic + Latin, heavy + rounded).

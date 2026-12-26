@@ -6,12 +6,12 @@
 export const color = {
   red: { 900: '#5A030B', 700: '#8C0A18', 600: '#C8102E', 500: '#D9121F' },
   yellow: { 500: '#F0B429', 400: '#FFC72C', 200: '#FFE9AE' },
-  cream: '#FFF8DE',
+  cream: '#FFF4CC',
   paper: '#FFFDF2',
   ink: '#1A1206',
   inkSoft: '#4B3D22',
   inkMute: '#6B5A38',
-  line: '#F0DFB0',
+  line: '#F2E1A6',
 }
 
 export const font = {
