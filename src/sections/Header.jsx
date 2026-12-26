@@ -57,7 +57,7 @@ export default function Header() {
               <path d="M6 6h15l-1.5 9h-12z" /><path d="M6 6L5 3H2" /><circle cx="9" cy="20" r="1.6" /><circle cx="17" cy="20" r="1.6" />
             </svg>
             {count > 0 && (
-              <span className="num absolute -top-1.5 -end-1.5 flex h-6 min-w-6 items-center justify-center rounded-pill bg-red-600 px-1 text-cap font-bold text-white">{count}</span>
+              <span key={count} className="ci-pop num absolute -top-1.5 -end-1.5 flex h-6 min-w-6 items-center justify-center rounded-pill bg-red-600 px-1 text-cap font-bold text-white">{count}</span>
             )}
           </button>
           <button
