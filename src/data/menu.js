@@ -285,19 +285,11 @@ export const steps = [
 
 export const branches = [
   {
-    name: 'فرع بني مزار',
-    area: 'شارع المحكمة - بجوار مدرسة التجارة بنات، بني مزار، المنيا',
+    name: 'مركز الفشن',
+    area: 'مركز الفشن',
     hours: 'مفتوحين ٢٤ ساعة',
-    phone: '01140333302',
+    phone: '01119346488',
     services: ['دليفري', 'استلام من الفرع'],
-    map: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('تشك ان فرايد تشيكن شارع المحكمة بني مزار المنيا'),
-  },
-  {
-    name: 'فرع مغاغة',
-    area: 'شارع الثورة - شارع هايسندا - خلف صيدلية د/ أحمد السعيد، مغاغة، المنيا',
-    hours: 'مفتوحين ٢٤ ساعة',
-    phone: '01140333302',
-    services: ['دليفري', 'استلام من الفرع'],
-    map: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('تشك ان فرايد تشيكن شارع الثورة مغاغة المنيا'),
+    map: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('مركز الفشن'),
   },
 ]
