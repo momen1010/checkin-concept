@@ -50,7 +50,7 @@ export default function MenuBoard({ full = false }) {
               type="button"
               onClick={() => setSpicyOnly((s) => !s)}
               aria-pressed={spicyOnly}
-              className={`inline-flex w-fit items-center gap-1.5 rounded-pill border px-4 py-3 font-display text-b2 font-bold transition-all duration-2 ease-std ${
+              className={`inline-flex h-11 w-fit items-center gap-1.5 rounded-pill border-2 px-5 font-display text-b2 font-bold transition-all duration-2 ease-std ${
                 spicyOnly
                   ? 'border-red-600 bg-red-600 text-white shadow-sm'
                   : 'border-line bg-paper text-ink hover:border-red-600/40'
@@ -64,9 +64,15 @@ export default function MenuBoard({ full = false }) {
           </Reveal>
         )}
 
-        <Reveal delay={0.05}>
-          <Tabs items={tabs} value={cat} onChange={setCat} className="mt-8" />
-        </Reveal>
+        <div
+          className={
+            full
+              ? 'sticky top-[var(--ci-header)] z-30 -mx-[var(--ci-gutter)] mt-8 border-b border-line/70 bg-cream/95 px-[var(--ci-gutter)] py-2.5 backdrop-blur'
+              : 'mt-8'
+          }
+        >
+          <Tabs items={tabs} value={cat} onChange={setCat} />
+        </div>
 
         {full && (
           <p className="mt-4 text-b2 text-ink-mute" role="status">
@@ -100,7 +106,7 @@ export default function MenuBoard({ full = false }) {
 
         {!full && (
           <Reveal className="mt-10 flex justify-center">
-            <Button to="/menu" variant="outline" size="lg">شوف المنيو كامل (٧٣ صنف)</Button>
+            <Button to="/menu" variant="outline" size="lg">شوف المنيو كامل ({items.length} صنف)</Button>
           </Reveal>
         )}
       </div>
