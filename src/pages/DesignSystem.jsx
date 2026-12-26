@@ -126,12 +126,12 @@ export default function DesignSystem() {
 
       <Block title="التبويبات والماركي">
         <Tabs
-          items={[{ id: 'all', name: 'الكل' }, { id: 'chicken', name: 'الفراخ' }, { id: 'burgers', name: 'البرجر' }, { id: 'sides', name: 'الجانبية' }]}
+          items={[{ id: 'all', name: 'الكل' }, { id: 'pizza', name: 'البيتزا' }, { id: 'crepe', name: 'الكريب' }, { id: 'extras', name: 'الإضافات' }]}
           value={tab}
           onChange={setTab}
         />
         <div className="grain overflow-hidden rounded-lg border-2 border-ink bg-red-600 py-3 text-yellow-400">
-          <Marquee items={['قرمشة حقيقية', 'خلطة سرية', 'صوصات بيت الصنع']} />
+          <Marquee items={['فطائر', 'بيتزا', 'شاورما', 'كريب', 'حواوشي']} />
         </div>
       </Block>
 
