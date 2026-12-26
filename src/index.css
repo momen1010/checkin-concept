@@ -149,3 +149,14 @@
 @media (prefers-reduced-motion: reduce) {
   .ci-marquee__track { animation: none; }
 }
+
+/* A small pop for a count that just changed (cart badge, add buttons). */
+@keyframes ci-pop {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+.ci-pop { animation: ci-pop 0.32s var(--ci-ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  .ci-pop { animation: none; }
+}
