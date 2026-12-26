@@ -18,10 +18,11 @@ const inputCls =
 
 /** TrayPanel — slide-over order summary + checkout (FireStore orders + WhatsApp). */
 export default function TrayPanel() {
-  const { open, setOpen, list, total, add, dec, remove, clear } = useTray()
+  const { open, setOpen, list, total, add, addMany, dec, remove, clear } = useTray()
   const [step, setStep] = useState('cart') // cart | form | done
   const [form, setForm] = useState({ name: '', phone: '', address: '', notes: '', branch: branches[0]?.name || '' })
   const [trackCode, setTrackCode] = useState(null)
+  const [lastOrder, setLastOrder] = useState(null)
   const [orderState, setOrderState] = useState({ status: 'idle', id: null })
   const [copied, setCopied] = useState(false)
   const closeBtn = useRef(null)
@@ -39,7 +40,26 @@ export default function TrayPanel() {
 
   useEffect(() => { if (!open) { setStep('cart'); setOrderState({ status: 'idle', id: null }); setTrackCode(null) } }, [open])
 
+  // the last order this browser sent, kept on the device only, for a one-tap reorder
+  useEffect(() => {
+    if (!open) return
+    try {
+      const raw = localStorage.getItem('checkin-last-order')
+      const parsed = raw ? JSON.parse(raw) : null
+      setLastOrder(Array.isArray(parsed?.lines) && parsed.lines.length ? parsed.lines : null)
+    } catch { setLastOrder(null) }
+  }, [open])
+
   const { items: menu } = useMenu()
+
+  const reorder = () => {
+    if (!lastOrder?.length) return
+    const byId = new Map(menu.map((i) => [i.id, i]))
+    const entries = lastOrder
+      .map((l) => ({ item: byId.get(l.id) || l, qty: Math.max(1, Number(l.qty) || 1) }))
+      .filter((e) => e.item && e.item.name && e.item.price != null)
+    if (entries.length) addMany(entries)
+  }
   const upsells = pickUpsells(list, menu)
 
   // tracking link for the WhatsApp message: the order code only, never the
@@ -185,6 +205,19 @@ export default function TrayPanel() {
                 </div>
               ) : (
                 <>
+                  {step === 'cart' && lastOrder?.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={reorder}
+                      className="mb-4 flex w-full items-center justify-between gap-3 rounded-lg border-2 border-dashed border-line bg-paper px-4 py-3 text-start transition-colors duration-2 hover:border-red-600"
+                    >
+                      <span>
+                        <span className="block font-display text-b1 font-bold">اطلب نفس الطلب تاني</span>
+                        <span className="block text-cap text-ink-mute">{lastOrder.length} صنف من آخر طلب ليك</span>
+                      </span>
+                      <span className="shrink-0 rounded-pill bg-red-600 px-3 py-1.5 text-cap font-bold text-white">زوّده</span>
+                    </button>
+                  )}
                   <ul className="space-y-3">
                     {list.map(({ item, qty }) => (
                       <li key={item.id} className="flex items-center gap-3 rounded-lg border border-line bg-paper p-3">
