@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Badge from './Badge.jsx'
+import ItemImage from './ItemImage.jsx'
 import PriceTag from './PriceTag.jsx'
 import { useTray } from '@/features/tray/TrayContext.jsx'
 import { useOffers } from '@/lib/OffersContext.jsx'
@@ -33,7 +34,7 @@ export default function MenuItemCard({ item, layout = 'card' }) {
   if (layout === 'row') {
     return (
       <div className="group flex min-w-0 items-center gap-3 rounded-lg border border-line bg-paper p-3 transition-all duration-2 ease-std hover:-translate-y-0.5 hover:shadow-md sm:gap-4">
-        <img src={item.img} alt={item.name} loading="lazy" className="h-14 w-14 shrink-0 rounded-md object-cover sm:h-16 sm:w-16" />
+        <ItemImage src={item.img} name={item.name} className="h-14 w-14 shrink-0 rounded-md sm:h-16 sm:w-16" />
         <div className="min-w-0 flex-1">
           <h3 className="truncate font-display text-h3 font-bold">{item.name}</h3>
           {/* the badge rides the second line so a long dish name keeps the full width */}
@@ -63,11 +64,10 @@ export default function MenuItemCard({ item, layout = 'card' }) {
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-lg border border-line bg-paper shadow-sm transition-all duration-2 ease-std hover:-translate-y-1 hover:shadow-lg">
       <div className="relative aspect-[4/5] overflow-hidden bg-cream">
-        <img
+        <ItemImage
           src={item.img}
-          alt={item.name}
-          loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-3 ease-out group-hover:scale-[1.04]"
+          name={item.name}
+          className="h-full w-full transition-transform duration-3 ease-out group-hover:scale-[1.04]"
         />
         {soldOut ? (
           <span className="sticker absolute start-3 top-3 bg-ink text-cream">خلصان</span>
