@@ -9,8 +9,8 @@ export default function Story() {
       <div className="shell">
         <SectionHeading
           eyebrow="الطريقة"
-          title="ليه القرمشة عندنا حكاية"
-          lead="مفيش اختصارات. تلات خطوات ثابتة كل يوم، عشان كل قضمة تطلع نفس الطعم."
+          title="إزاي تطلب من الشريعي"
+          lead="تلات خطوات بس: تشوف المنيو، تختار وتطلب، وتستلم أو نوصّلك."
         />
         <Stagger className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-line bg-line md:grid-cols-3">
           {steps.map((s) => (

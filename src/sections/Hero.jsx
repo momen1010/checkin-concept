@@ -39,10 +39,10 @@ export default function Hero() {
             initial={{ opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.08, ease }}
             className="mt-6 text-d1 font-extrabold leading-[0.95] text-balance"
           >
-            القرمشة
+            فطائر وبيتزا
             <br />
-            اللي <span className="relative inline-block text-red-600">
-              بتتسمع
+            وشاورما <span className="relative inline-block text-red-600">
+              وكريب
               <svg aria-hidden viewBox="0 0 220 22" className="absolute -bottom-1 start-0 w-full text-yellow-400" preserveAspectRatio="none"><path d="M4 16 C 60 6, 160 6, 216 12" stroke="currentColor" strokeWidth="9" fill="none" strokeLinecap="round" /></svg>
             </span>
           </motion.h1>
@@ -51,8 +51,8 @@ export default function Hero() {
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.16, ease }}
             className="mt-6 max-w-md text-b1 text-ink-soft"
           >
-            فراخ متبلة ١٢ ساعة ومحمرة على دفعتين. قشرة هشة، قلب طري،
-            وصوصات بيت الصنع. دي مش وجبة، دي عادة.
+            منيو الشريعي كامل على الموقع: فطائر وبيتزا وشاورما وكريب وحواوشي ووافل وحلو،
+            بأسعار المنيو زي ما هي. اطلب على ٠١١١٩٣٤٦٤٨٨ أو استلم من مركز الفشن.
           </motion.p>
 
           <motion.div
@@ -68,16 +68,6 @@ export default function Hero() {
             )}
           </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 0.36 }}
-            className="mt-10 flex items-center justify-between gap-3 sm:justify-start sm:gap-x-8"
-          >
-            <div><span className="num font-display text-h2 sm:text-h1 font-extrabold text-red-600">١٢</span><span className="block text-b2 text-ink-mute">ساعة تتبيلة</span></div>
-            <div className="h-9 w-px bg-line" aria-hidden />
-            <div><span className="num font-display text-h2 sm:text-h1 font-extrabold text-red-600">٢×</span><span className="block text-b2 text-ink-mute">تحمير مزدوج</span></div>
-            <div className="h-9 w-px bg-line" aria-hidden />
-            <div><span className="num font-display text-h2 sm:text-h1 font-extrabold text-red-600">٣٨K</span><span className="block text-b2 text-ink-mute">متابع بيحبوا القرمشة</span></div>
-          </motion.div>
         </div>
 
         {/* Photo block */}
