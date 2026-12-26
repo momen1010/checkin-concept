@@ -34,7 +34,7 @@ export default function MenuItemCard({ item, layout = 'card' }) {
 
   if (layout === 'row') {
     return (
-      <div className="group flex min-w-0 items-center gap-3 rounded-lg border border-line bg-paper p-3 transition-all duration-200 ease-std hover:-translate-y-0.5 hover:shadow-md sm:gap-4">
+      <div className="group flex min-w-0 items-center gap-3 rounded-lg border border-line bg-paper p-3 transition-all duration-2 ease-std hover:-translate-y-0.5 hover:shadow-md sm:gap-4">
         <ItemImage src={photoFor(item)} name={item.name} className="h-16 w-16 shrink-0 rounded-md sm:h-20 sm:w-20" />
         <div className="min-w-0 flex-1">
           <h3 className="truncate font-display text-h3 font-bold">{item.name}</h3>
@@ -54,7 +54,7 @@ export default function MenuItemCard({ item, layout = 'card' }) {
           onClick={() => add(eff)}
           disabled={soldOut}
           aria-label={soldOut ? `${item.name} خلصان` : `أضف ${item.name} للطلب`}
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-pill text-white shadow-sm transition-all duration-2 ease-std ${soldOut ? 'cursor-not-allowed bg-ink-mute/40' : 'bg-red-600 hover:bg-red-500 hover:scale-105 active:scale-95'}`}
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-white shadow-sm transition-all duration-2 ease-std ${soldOut ? 'cursor-not-allowed bg-ink-mute/40' : 'bg-red-600 hover:-translate-y-0.5 hover:bg-red-500 active:translate-y-0 active:scale-95'}`}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14"/></svg>
         </button>
@@ -104,7 +104,7 @@ export default function MenuItemCard({ item, layout = 'card' }) {
           <button
             onClick={() => add(eff)}
             disabled={soldOut}
-            className={`inline-flex h-10 items-center gap-1.5 rounded-pill px-4 font-display text-b2 font-bold text-white shadow-sm transition-all duration-2 ease-std ${soldOut ? 'cursor-not-allowed bg-ink-mute/40' : 'bg-red-600 hover:bg-red-500 hover:-translate-y-0.5 active:translate-y-0'}`}
+            className={`inline-flex h-11 items-center gap-1.5 rounded-pill px-4 font-display text-b2 font-bold text-white shadow-sm transition-all duration-2 ease-std ${soldOut ? 'cursor-not-allowed bg-ink-mute/40' : 'bg-red-600 hover:-translate-y-0.5 hover:bg-red-500 active:translate-y-0'}`}
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14"/></svg>
             أضف
