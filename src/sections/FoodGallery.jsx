@@ -81,7 +81,6 @@ export default function FoodGallery() {
           ))}
         </div>
 
-        <p className="mt-4 text-b2 text-ink-mute">الصور توضيحية لنوع الأطباق، مش صور أطباق المطعم نفسه.</p>
       </div>
     </section>
   )
