@@ -149,7 +149,7 @@ export default function MenuBoard({ full = false }) {
 
         {!full && (
           <Reveal className="mt-10 flex justify-center">
-            <Button to="/menu" variant="outline" size="lg">شوف المنيو كامل ({items.length} صنف)</Button>
+            <Button to="/menu" variant="outline" size="lg">شوف المنيو كامل</Button>
           </Reveal>
         )}
       </div>
