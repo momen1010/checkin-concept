@@ -6,6 +6,7 @@ import PriceTag from '@/design/components/PriceTag.jsx'
 import { items } from '@/data/menu.js'
 import { useTray } from '@/features/tray/TrayContext.jsx'
 import ItemImage from '@/design/components/ItemImage.jsx'
+import { photoFor } from '@/data/foodPhotos.js'
 
 // the featured meal: the house signature, with a safe fallback so a menu
 // change can never leave this button pointing at an item that no longer exists
@@ -88,7 +89,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 20, rotate: -4 }} animate={{ opacity: 1, y: 0, rotate: -2 }} transition={{ duration: 0.55, delay: 0.42, ease }}
             className="absolute -bottom-6 end-6 flex items-center gap-3 rounded-lg border border-line bg-paper p-3 pe-4 shadow-lg sm:end-10"
           >
-            <ItemImage src={bucket.img} name={bucket.name} className="h-14 w-14 rounded-md" />
+            <ItemImage src={photoFor(bucket)} name={bucket.name} className="h-14 w-14 rounded-md" />
             <div>
               <div className="font-display text-b1 font-bold">{bucket.name}</div>
               <div className="flex items-center gap-2">
