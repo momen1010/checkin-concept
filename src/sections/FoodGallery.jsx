@@ -30,7 +30,7 @@ function Frame({ shot, ratio, delay = 0, className = '' }) {
           height={1000}
           loading="lazy"
           decoding="async"
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.04]"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-3 ease-out will-change-transform group-hover:scale-[1.04]"
         />
         <div
           aria-hidden
