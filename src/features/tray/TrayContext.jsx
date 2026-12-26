@@ -2,18 +2,36 @@ import { createContext, useCallback, useContext, useMemo, useState } from 'react
 
 const TrayContext = createContext(null)
 
-/** TrayContext — the interactive "order tray" demo state. */
+/** TrayContext — the interactive "order tray" state. */
 export function TrayProvider({ children }) {
   const [lines, setLines] = useState(() => new Map())
   const [open, setOpen] = useState(false)
+  // a timestamp the header and the cart bar watch so they can react to a real add
+  const [lastAdd, setLastAdd] = useState(0)
 
-  const add = useCallback((item) => {
+  const add = useCallback((item, opts = {}) => {
     setLines((m) => {
       const next = new Map(m)
       next.set(item.id, { item, qty: (next.get(item.id)?.qty || 0) + 1 })
       return next
     })
-    setOpen(true)
+    setLastAdd(Date.now())
+    if (opts.open !== false) setOpen(true)
+  }, [])
+
+  /** addMany — a dish sheet adds one line with its quantity in a single step. */
+  const addMany = useCallback((entries, opts = {}) => {
+    if (!entries.length) return
+    setLines((m) => {
+      const next = new Map(m)
+      for (const { item, qty } of entries) {
+        if (!item || !qty) continue
+        next.set(item.id, { item, qty: (next.get(item.id)?.qty || 0) + qty })
+      }
+      return next
+    })
+    setLastAdd(Date.now())
+    if (opts.open !== false) setOpen(true)
   }, [])
 
   const dec = useCallback((id) => {
@@ -42,8 +60,8 @@ export function TrayProvider({ children }) {
   }, [lines])
 
   const value = useMemo(
-    () => ({ lines, list, count, total, open, setOpen, add, dec, remove, clear }),
-    [lines, list, count, total, open, add, dec, remove, clear],
+    () => ({ lines, list, count, total, open, setOpen, add, addMany, dec, remove, clear, lastAdd }),
+    [lines, list, count, total, open, add, addMany, dec, remove, clear, lastAdd],
   )
   return <TrayContext.Provider value={value}>{children}</TrayContext.Provider>
 }
