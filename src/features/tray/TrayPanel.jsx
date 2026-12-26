@@ -44,7 +44,7 @@ export default function TrayPanel() {
   // tracking link for the WhatsApp message: the order code only, never the
   // phone, name or address (they stay in the message body, not in the URL)
   const trackLink = trackCode
-    ? `${typeof window !== 'undefined' ? window.location.origin : 'https://checkin-concept.vercel.app'}/track?code=${trackCode}`
+    ? `${typeof window !== 'undefined' ? window.location.origin : 'https://elshre3y.vercel.app'}/track?code=${trackCode}`
     : ''
 
   const orderText = () =>
@@ -164,7 +164,7 @@ export default function TrayPanel() {
                   <span aria-hidden>
                     <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="text-ink-mute"><path d="M4 12h16a8 8 0 0 1-16 0Z"/><path d="M7 12a5 5 0 0 1 10 0"/><path d="M12 7V5"/><path d="M10 4h4"/></svg>
                   </span>
-                  <p className="text-b1 text-ink-soft">الطلب فاضي. ضيف حاجة مقرمشة من المنيو.</p>
+                  <p className="text-b1 text-ink-soft">الطلب فاضي. اختار من المنيو اللي على مزاجك.</p>
                   <Button variant="outline" size="sm" onClick={() => setOpen(false)}>ارجع للمنيو</Button>
                 </div>
               ) : step === 'done' ? (
