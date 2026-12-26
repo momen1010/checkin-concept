@@ -33,9 +33,9 @@ function Frame({ shot, ratio, delay = 0, className = '' }) {
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-ink/80 via-ink/30 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-ink/85 via-ink/45 to-transparent"
         />
-        <figcaption className="absolute inset-x-0 bottom-0 p-3 sm:p-4">
+        <figcaption className="absolute inset-x-0 bottom-0 p-3 [text-shadow:0_1px_2px_rgba(0,0,0,0.45)] sm:p-4">
           <span className="block text-[0.66rem] font-bold uppercase tracking-[0.08em] text-yellow-400 sm:text-b2">
             {shot.kicker}
           </span>
