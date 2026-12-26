@@ -15,7 +15,8 @@ const pair = [
 const row = [
   { img: '/images/menu/fattayer.jpg', name: 'فطيرة لحمة مفرومة', kicker: 'فطائر المطاعم' },
   { img: '/images/menu/waffle.jpg', name: 'وافل', kicker: 'الحلو' },
-  { img: '/images/menu/fried-chicken.jpg', name: 'ميل بوكس', kicker: 'الوجبات' },
+  { img: '/images/menu/burger.jpg', name: 'برجر لحمة', kicker: 'السندوتشات' },
+  { img: '/images/menu/pasta.jpg', name: 'مكرونة', kicker: 'المكرونة' },
 ]
 
 function Frame({ shot, ratio, delay = 0, className = '' }) {
@@ -74,7 +75,7 @@ export default function FoodGallery() {
             ))}
           </div>
           {row.map((s, i) => (
-            <div key={s.img} className="col-span-6 last:col-span-12 sm:col-span-4 lg:col-span-4">
+            <div key={s.img} className="col-span-6 sm:col-span-3">
               <Frame shot={s} ratio="aspect-[4/3]" delay={0.1 + i * 0.05} />
             </div>
           ))}
