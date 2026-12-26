@@ -158,6 +158,68 @@ export default function OrdersAdmin() {
     return list.filter((o) => (o.customer?.branch || '').includes(branch))
   }, [docs, branch])
 
+  const [confirmId, setConfirmId] = useState(null)
+  const [wipeOpen, setWipeOpen] = useState(false)
+  const [wipeText, setWipeText] = useState('')
+  const [note, setNote] = useState('')
+  const rowButtons = useRef(new Map())
+  const boardRef = useRef(null)
+
+  const orderLabel = (o) => `#${o.id.slice(0, 6)}${o.customer?.name ? ` — ${o.customer.name}` : ''} — ${money(o.total)} ج.م`
+
+  const focusAfterDelete = (remaining, index) => {
+    requestAnimationFrame(() => {
+      const next = remaining[Math.min(index, remaining.length - 1)]
+      const btn = next ? rowButtons.current.get(next.id) : null
+      if (btn) btn.focus()
+      else boardRef.current?.focus()
+    })
+  }
+
+  const deleteOrder = async (o) => {
+    const { doc, deleteDoc, getDoc } = await import('firebase/firestore')
+    const list = visible
+    const index = list.findIndex((x) => x.id === o.id)
+    const remaining = list.filter((x) => x.id !== o.id)
+    try {
+      if (o.driverLinkHash) await deleteDoc(doc(db, 'dispatch', o.driverLinkHash)).catch(() => {})
+      await deleteDoc(doc(db, 'orders', o.id))
+      const after = await getDoc(doc(db, 'orders', o.id))
+      if (after.exists()) throw new Error('still-there')
+      setDocs((cur) => (cur || []).filter((x) => x.id !== o.id))
+      setConfirmId(null)
+      setNote(`اتحذف الطلب ${orderLabel(o)}.`)
+      focusAfterDelete(remaining, index)
+    } catch {
+      setConfirmId(null)
+      setNote('الحذف فشل والطلب لسه موجود. جرّب تاني.')
+      reload()
+    }
+  }
+
+  const wipeAll = async () => {
+    const { doc, deleteDoc } = await import('firebase/firestore')
+    const list = docs || []
+    let done = 0
+    try {
+      for (const o of list) {
+        if (o.driverLinkHash) await deleteDoc(doc(db, 'dispatch', o.driverLinkHash)).catch(() => {})
+        await deleteDoc(doc(db, 'orders', o.id))
+        done += 1
+      }
+      setDocs([])
+      setWipeOpen(false)
+      setWipeText('')
+      setNote(`اتمسح ${done} طلب.`)
+      requestAnimationFrame(() => boardRef.current?.focus())
+    } catch {
+      setWipeOpen(false)
+      setWipeText('')
+      setNote(`اتمسح ${done} طلب وحصلت مشكلة في الباقي. جرّب تاني.`)
+      reload()
+    }
+  }
+
   const setStatus = async (id, status) => {
     const { doc, updateDoc, setDoc, serverTimestamp } = await import('firebase/firestore')
     await updateDoc(doc(db, 'orders', id), { status })
@@ -258,13 +320,40 @@ export default function OrdersAdmin() {
         </label>
         <Button size="sm" variant="outline" onClick={reload}>حدّث</Button>
         <Button size="sm" variant="outline" onClick={refreshInsights}>اقتراحات المنيو</Button>
+        <Button size="sm" variant="outline" onClick={() => { setWipeOpen(true); setWipeText('') }}>امسح كل الطلبات</Button>
         {insightNote && <span className="text-cap font-semibold text-green-700">{insightNote}</span>}
         <span className="text-cap text-ink-mute">بيتحدّث لوحده كل ٢٠ ثانية</span>
       </div>
 
+      {wipeOpen && (
+        <div
+          role="alertdialog"
+          aria-label="تأكيد مسح كل الطلبات"
+          className="mt-3 rounded-lg border-2 border-red-600 bg-paper p-4"
+          onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setWipeOpen(false); setWipeText('') } }}
+        >
+          <p className="text-b2 font-semibold">ده هيمسح كل الطلبات ({(docs || []).length}) نهائي، ومش هينفع ترجّعها.</p>
+          <label className="mt-2 block text-b2 font-semibold">
+            اكتب كلمة «امسح» تحت لو متأكد
+            <input
+              className={`${inputCls} mt-1 block w-40`}
+              value={wipeText}
+              onChange={(e) => setWipeText(e.target.value)}
+              aria-label="اكتب كلمة امسح للتأكيد"
+            />
+          </label>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button size="sm" variant="primary" disabled={wipeText.trim() !== 'امسح'} onClick={wipeAll}>امسح كل الطلبات نهائي</Button>
+            <Button size="sm" variant="outline" autoFocus onClick={() => { setWipeOpen(false); setWipeText('') }}>إلغاء</Button>
+          </div>
+        </div>
+      )}
+
+      <p role="status" aria-live="polite" className="mt-3 text-b2 font-semibold text-ink-soft">{note}</p>
+
       {visible.length === 0 && <p className="mt-8 text-b1 text-ink-mute">مفيش طلبات لسه.</p>}
 
-      <div className="mt-6 space-y-3">
+      <div ref={boardRef} tabIndex={-1} className="mt-6 space-y-3 focus:outline-none">
         {visible.map((o) => {
           const isFresh = fresh.includes(o.id)
           return (
@@ -294,8 +383,30 @@ export default function OrdersAdmin() {
                     <Button size="sm" variant="ghost" onClick={() => revokeDriver(o)}>ألغي اللينك</Button>
                   )}
                   <Button size="sm" variant="outline" onClick={() => printTicket(o)}>طباعة</Button>
+                  <span
+                    className="contents"
+                    ref={(el) => { if (el) rowButtons.current.set(o.id, el.querySelector('button')); else rowButtons.current.delete(o.id) }}
+                  >
+                    <Button size="sm" variant="ghost" onClick={() => setConfirmId(o.id)} aria-label={`احذف الطلب ${orderLabel(o)}`}>احذف الطلب</Button>
+                  </span>
                 </div>
               </div>
+
+              {confirmId === o.id && (
+                <div
+                  role="alertdialog"
+                  aria-label={`تأكيد حذف الطلب ${orderLabel(o)}`}
+                  className="mt-3 rounded-md border-2 border-red-600 bg-paper p-3"
+                  onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setConfirmId(null) } }}
+                >
+                  <p className="text-b2 font-semibold">تحذف الطلب {orderLabel(o)}؟ الحذف نهائي.</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <Button size="sm" variant="primary" onClick={() => deleteOrder(o)}>أيوه، احذف الطلب</Button>
+                    <Button size="sm" variant="outline" autoFocus onClick={() => setConfirmId(null)}>إلغاء</Button>
+                  </div>
+                </div>
+              )}
+
               <ul className="mt-3 space-y-1 text-b2 text-ink-soft">
                 {(o.lines || []).map((l, i) => (
                   <li key={i}>
