@@ -253,8 +253,7 @@ export default function OrdersAdmin() {
           الفرع
           <select className={inputCls} value={branch} onChange={(e) => setBranch(e.target.value)}>
             <option value="all">كل الفروع</option>
-            <option value="بني مزار">بني مزار</option>
-            <option value="مغاغة">مغاغة</option>
+            <option value="مركز الفشن">مركز الفشن</option>
           </select>
         </label>
         <Button size="sm" variant="outline" onClick={reload}>حدّث</Button>
