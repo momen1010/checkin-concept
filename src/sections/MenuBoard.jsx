@@ -34,8 +34,8 @@ export default function MenuBoard({ full = false }) {
       <div className="shell">
         <SectionHeading
           eyebrow="المنيو"
-          title="اختار قرمشتك"
-          lead="اختار صنفك، زوّده للطلب، وكمّل أوردرك في دقيقة."
+          title="منيو الشريعي كامل"
+          lead="اختار صنفك، حطه في السلة، وكمّل أوردرك في دقيقة."
         />
 
         {full && (
