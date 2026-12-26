@@ -6,8 +6,8 @@
  */
 export const site = {
   demo: false,
-  name: 'تشك-إن',
-  nameEn: 'Check-In',
+  name: 'مطعم الشريعي',
+  nameEn: 'elshre3y',
   tagline: 'المعنى الحقيقي #للفرايد-تشيكن',
   url: 'https://checkin-concept.vercel.app', // PLACEHOLDER until custom domain
   currency: 'ج.م',

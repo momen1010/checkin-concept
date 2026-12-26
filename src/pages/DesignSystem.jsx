@@ -64,7 +64,7 @@ export default function DesignSystem() {
   return (
     <div className="shell space-y-12 py-section">
       <SectionHeading
-        eyebrow="Check-In DS · v1.0"
+        eyebrow="elshre3y DS · v1.0"
         title="نظام التصميم"
         lead="كل لون وحجم وظل في الموقع بييجي من ملف التوكنز (src/design/tokens.css). الصفحة دي مرجع حي: بتتغير لما التوكنز تتغير."
       />

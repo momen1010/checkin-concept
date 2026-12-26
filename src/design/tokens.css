@@ -1,32 +1,36 @@
 /* ============================================================
-   CHECK-IN DESIGN SYSTEM — tokens v1.0
+   ELSHRE3Y DESIGN SYSTEM — tokens v1.0
    Every colour, size, radius, shadow and motion value on the site
    comes from this file. Nothing downstream hardcodes a raw value.
    ============================================================ */
 
 :root {
   /* --- Colour: brand red -----------------------------------
-     Sampled from the brand's own artwork: the page banner panel
-     reads #B61115, the logo disc #BA0106. We keep a 4-step ramp
-     so dark sections, buttons and hover states stay in family. */
-  --ci-red-900: #6E0509;
-  --ci-red-700: #8A0B0F;
-  --ci-red-600: #B61115; /* primary */
-  --ci-red-500: #D8161F; /* hover / accent */
+     Sampled from the restaurant's sign: the lettering on the yellow
+     panel is a vivid red (#C8102E). A 4-step ramp keeps dark
+     sections, buttons and hover states in family, and every step
+     still clears 4.5:1 against white for button labels. */
+  --ci-red-900: #5A030B;
+  --ci-red-700: #8C0A18;
+  --ci-red-600: #C8102E; /* primary */
+  --ci-red-500: #D9121F; /* hover / accent */
 
   /* --- Colour: accent yellow -------------------------------
-     Sampled from the "Order Now" type in the banner: #FFF123. */
-  --ci-yellow-500: #EFD100;
-  --ci-yellow-400: #FFF123;
-  --ci-yellow-200: #FFF7B8;
+     The sign's yellow panel (#FFC72C): used for accent bands,
+     stickers and highlights, always with dark ink on top. */
+  --ci-yellow-500: #F0B429;
+  --ci-yellow-400: #FFC72C;
+  --ci-yellow-200: #FFE9AE;
 
-  /* --- Colour: neutrals (warm, never pure grey) ------------ */
-  --ci-cream: #FFF7EE; /* page canvas */
-  --ci-paper: #FFFFFF; /* cards */
-  --ci-ink: #14100E;   /* text */
-  --ci-ink-soft: #4A3F39;
-  --ci-ink-mute: #8A7A70;
-  --ci-line: #E9DDD2;
+  /* --- Colour: neutrals (warm, never pure grey) ------------
+     The page canvas is the sign's yellow, held back to a pale
+     wash so long body text stays comfortable (17.4:1 with ink). */
+  --ci-cream: #FFF8DE; /* page canvas */
+  --ci-paper: #FFFDF2; /* cards */
+  --ci-ink: #1A1206;   /* text */
+  --ci-ink-soft: #4B3D22;
+  --ci-ink-mute: #6B5A38;
+  --ci-line: #F0DFB0;
 
   /* --- Typography ------------------------------------------
      Display: Baloo Bhaijaan 2 (Arabic + Latin, heavy + rounded).
@@ -63,9 +67,9 @@
   --ci-radius-pill: 999px;
 
   /* --- Elevation ------------------------------------------- */
-  --ci-shadow-sm: 0 1px 2px rgba(20, 16, 14, 0.06);
-  --ci-shadow-md: 0 10px 28px -14px rgba(20, 16, 14, 0.28);
-  --ci-shadow-lg: 0 32px 70px -30px rgba(20, 16, 14, 0.38);
+  --ci-shadow-sm: 0 1px 2px rgba(26, 18, 6, 0.06);
+  --ci-shadow-md: 0 10px 28px -14px rgba(26, 18, 6, 0.28);
+  --ci-shadow-lg: 0 32px 70px -30px rgba(26, 18, 6, 0.38);
   --ci-shadow-sticker: 6px 6px 0 var(--ci-ink);
   --ci-shadow-inset: inset 0 0 0 1px var(--ci-line);
 

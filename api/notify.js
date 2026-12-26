@@ -23,7 +23,7 @@ export default async function handler(req, res) {
   }
 
   const payload = JSON.stringify({
-    title: 'تشك-إن',
+    title: 'مطعم الشريعي',
     body: `طلبك بقى: ${STATUS_NAMES[status]}`,
     url: '/track',
     tag: `checkin-${code}`,

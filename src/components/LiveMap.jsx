@@ -45,7 +45,7 @@ export default function LiveMap({ center, zoom = 15, markers = [], height = 220,
       if (!Number.isFinite(Number(mk.lat)) || !Number.isFinite(Number(mk.lng))) continue
       const point = [Number(mk.lat), Number(mk.lng)]
       pts.push(point)
-      L.marker(point, { icon: pin(mk.tone || '#B61115', mk.pulse) }).addTo(group).bindPopup(mk.label || '')
+      L.marker(point, { icon: pin(mk.tone || '#C8102E', mk.pulse) }).addTo(group).bindPopup(mk.label || '')
     }
     if (pts.length === 1) m.setView(pts[0], zoom)
     else if (pts.length > 1) m.fitBounds(pts, { padding: [28, 28], maxZoom: zoom })

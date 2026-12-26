@@ -1,6 +1,6 @@
-# Check-In Concept
+# elshre3y — مطعم الشريعي
 
-موقع تجريبي (Concept Demo) لمطعم تشك-إن، مبني على نظام تصميم قابل لإعادة الاستخدام. عربي RTL، Vite + React + Tailwind + framer-motion.
+موقع تجريبي (Concept Demo) لمطعم الشريعي، مبني على نظام تصميم قابل لإعادة الاستخدام. عربي RTL، Vite + React + Tailwind + framer-motion.
 
 > نسخة تجريبية غير رسمية للعرض فقط. الأسعار والصور استرشادية.
 

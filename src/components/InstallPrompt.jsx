@@ -39,7 +39,7 @@ export default function InstallPrompt() {
       <div className="flex items-start gap-2">
         <img src="/images/icon-192.png" alt="" className="h-9 w-9 rounded-md" />
         <div className="min-w-0 flex-1">
-          <p className="font-display text-b2 font-bold">ثبّت تشك-إن على موبايلك</p>
+          <p className="font-display text-b2 font-bold">ثبّت الشريعي على موبايلك</p>
           <p className="mt-0.5 text-cap text-ink-mute">تطبيق بيفتح بنقرة، وأسرع من المتصفح.</p>
           <div className="mt-2 flex gap-2">
             <button onClick={install} className="rounded-pill bg-red-600 px-3 py-1 text-cap font-bold text-white">ثبّت</button>

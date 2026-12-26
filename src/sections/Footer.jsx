@@ -27,8 +27,8 @@ export default function Footer() {
           </div>
         </div>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-cream/15 pt-6 text-cap text-cream/50">
-          <span>© ٢٠٢٦ تشك-إن — كل الحقوق محفوظة</span>
-          <span dir="ltr">CHECK-IN CONCEPT · DESIGN SYSTEM v1.0</span>
+          <span>© ٢٠٢٦ مطعم الشريعي — كل الحقوق محفوظة</span>
+          <span dir="ltr">elshre3y · DESIGN SYSTEM v1.0</span>
         </div>
       </div>
     </footer>

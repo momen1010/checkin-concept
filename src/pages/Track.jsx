@@ -83,7 +83,7 @@ export default function Track() {
         if (!data) return
         if (prevStatus.current && data.status !== prevStatus.current) {
           const name = orderStatuses.find((o) => o.id === data.status)?.name || data.status
-          notifyNow('تشك-إن', `طلبك بقى: ${name}`)
+          notifyNow('مطعم الشريعي', `طلبك بقى: ${name}`)
         }
         prevStatus.current = data.status
         setState({ status: 'found', data })
@@ -139,7 +139,7 @@ export default function Track() {
   const driverPos = driver && Number.isFinite(Number(driver.lat)) ? { lat: Number(driver.lat), lng: Number(driver.lng) } : null
   const meters = driverPos && myPos ? distanceMeters(driverPos, myPos) : null
   const markers = []
-  if (driverPos) markers.push({ lat: driverPos.lat, lng: driverPos.lng, tone: '#B61115', label: 'السواق' })
+  if (driverPos) markers.push({ lat: driverPos.lat, lng: driverPos.lng, tone: '#C8102E', label: 'السواق' })
   if (myPos) markers.push({ lat: myPos.lat, lng: myPos.lng, tone: '#1D6B3A', label: 'مكانك' })
   const lastSeenMin = state.data?.driverLastSeen ? Math.max(0, Math.round((Date.now() - state.data.driverLastSeen) / 60000)) : null
 

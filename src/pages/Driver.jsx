@@ -224,7 +224,7 @@ export default function Driver() {
 
         {pos && (
           <div className="mt-5">
-            <LiveMap center={pos} zoom={16} markers={[{ lat: pos.lat, lng: pos.lng, tone: '#B61115', label: 'مكانك' }]} height={200} />
+            <LiveMap center={pos} zoom={16} markers={[{ lat: pos.lat, lng: pos.lng, tone: '#C8102E', label: 'مكانك' }]} height={200} />
             <p className="mt-2 text-cap text-ink-mute">
               {watching ? 'موقعك بيتبعت للعميل كل ١٠ ثواني، وبيوقف لوحده لما اللينك يخلص أو تسجّل الوصول.' : 'مشاركة الموقع متوقفة.'}
             </p>

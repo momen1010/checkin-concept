@@ -48,7 +48,7 @@ function printTicket(o) {
   .big{font-weight:800;font-size:16px;border-top:1px solid #111;margin-top:4px;padding-top:4px}
   .cust{margin-top:10px;font-size:13px;line-height:1.6}
 </style></head><body>
-<h1>${site.name} — CHECK-IN</h1>
+<h1>${site.name} — elshre3y</h1>
 <div class="muted">طلب #${o.id.slice(0, 6).toUpperCase()} · ${when ? when.toLocaleString('ar-EG') : ''}</div>
 <table>${lines}</table>
 <div class="tot">

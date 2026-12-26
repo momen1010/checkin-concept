@@ -4,14 +4,14 @@
  * framer-motion variants). Everything visual should use the CSS tokens.
  */
 export const color = {
-  red: { 900: '#6E0509', 700: '#8A0B0F', 600: '#B61115', 500: '#D8161F' },
-  yellow: { 500: '#EFD100', 400: '#FFF123', 200: '#FFF7B8' },
-  cream: '#FFF7EE',
-  paper: '#FFFFFF',
-  ink: '#14100E',
-  inkSoft: '#4A3F39',
-  inkMute: '#8A7A70',
-  line: '#E9DDD2',
+  red: { 900: '#5A030B', 700: '#8C0A18', 600: '#C8102E', 500: '#D9121F' },
+  yellow: { 500: '#F0B429', 400: '#FFC72C', 200: '#FFE9AE' },
+  cream: '#FFF8DE',
+  paper: '#FFFDF2',
+  ink: '#1A1206',
+  inkSoft: '#4B3D22',
+  inkMute: '#6B5A38',
+  line: '#F0DFB0',
 }
 
 export const font = {

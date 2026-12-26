@@ -1,7 +1,7 @@
-/* Check-In service worker — installable app + fast repeat visits.
+/* elshre3y service worker — installable app + fast repeat visits.
    Strategy: network-first for pages (falls back to the cached shell / offline page),
    stale-while-revalidate for same-origin assets, passthrough for tiles & fonts. */
-const VERSION = 'checkin-v1'
+const VERSION = 'elshre3y-v1'
 const SHELL = `${VERSION}-shell`
 const ASSETS = `${VERSION}-assets`
 const SHELL_URLS = ['/', '/offline.html', '/manifest.webmanifest', '/images/icon-192.png', '/images/icon-512.png']
@@ -61,7 +61,7 @@ self.addEventListener('push', (event) => {
   let data = {}
   try { data = event.data ? event.data.json() : {} } catch { data = { body: event.data ? event.data.text() : '' } }
   event.waitUntil(
-    self.registration.showNotification(data.title || 'تشك-إن', {
+    self.registration.showNotification(data.title || 'مطعم الشريعي', {
       body: data.body || 'في جديد على طلبك',
       icon: '/images/icon-192.png',
       badge: '/images/icon-192.png',

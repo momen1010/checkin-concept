@@ -10,7 +10,7 @@ const LINKS = [
 /** Wordmark — the brand lockup, one component so every page shares it. */
 export function Wordmark({ onDark = false, className = '' }) {
   return (
-    <Link to="/" aria-label="تشك-إن — الرئيسية" className={`group inline-flex items-center gap-2 ${className}`}>
+    <Link to="/" aria-label="مطعم الشريعي — الرئيسية" className={`group inline-flex items-center gap-2 ${className}`}>
       <img
         src="/images/logo-mark.png"
         alt=""
@@ -18,8 +18,8 @@ export function Wordmark({ onDark = false, className = '' }) {
         className="h-11 w-11 shrink-0 rounded-full object-cover shadow-sm ring-1 ring-ink/10 transition-transform duration-2 ease-std group-hover:rotate-6"
       />
       <span className={`font-display text-h1 font-extrabold leading-none ${onDark ? 'text-cream' : 'text-ink'}`}>
-        تشك<span className="text-red-600">-</span>إن
-        <span className="block text-cap font-body font-semibold tracking-[0.22em] text-ink-mute" dir="ltr">CHECK-IN</span>
+        الشريعي
+        <span className="block text-cap font-body font-semibold tracking-[0.22em] text-ink-mute" dir="ltr">elshre3y</span>
       </span>
     </Link>
   )

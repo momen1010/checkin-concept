@@ -161,7 +161,7 @@ export const offers = {
 export const combos = offers.crunch
 
 export const gallery = [
-  { img: '/images/table-spread.webp', alt: 'صينية تشك-إن كاملة على الترابيزة', span: 'wide' },
+  { img: '/images/table-spread.webp', alt: 'صينية الشريعي كاملة على الترابيزة', span: 'wide' },
   { img: '/images/item-bucket.webp', alt: 'باكيت فراخ مقرمشة', span: 'tall' },
   { img: '/images/item-fries.webp', alt: 'بطاطس بالصوص', span: 'tall' },
   { img: '/images/item-wrap.webp', alt: 'راب مقطوع نصين', span: 'tall' },
