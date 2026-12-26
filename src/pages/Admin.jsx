@@ -182,6 +182,52 @@ function EditableItems({ coll, docs, reload, fields }) {
 
 function MenuAdmin() {
   const { docs, reload } = useCollection('menu')
+  const [busy, setBusy] = useState(false)
+  const [note, setNote] = useState('')
+
+  // الاستيراد: بيكتب منيو الموقع (src/data/menu.js) على فايربيز كلها مرة واحدة،
+  // وبعدها بيمسح أي صنف قديم مش موجود في المنيو الجديد. الأصناف اللي
+  // عليها «راجع السعر» أو «راجع الاسم» هي اللي محتاجة مراجعة من صاحب المطعم.
+  const importMenu = async () => {
+    if (!db || busy) return
+    setBusy(true)
+    setNote('')
+    try {
+      const { doc, setDoc, deleteDoc } = await import('firebase/firestore')
+      const { items } = await import('@/data/menu.js')
+      for (let i = 0; i < items.length; i += 1) {
+        const it = items[i]
+        await setDoc(doc(db, 'menu', it.id), { ...it, sort: i }, { merge: true })
+      }
+      const keep = new Set(items.map((it) => it.id))
+      let removed = 0
+      for (const d of docs || []) {
+        if (!keep.has(d.id)) { await deleteDoc(doc(db, 'menu', d.id)); removed += 1 }
+      }
+      // العروض القديمة كانت أصناف المحل القديم، فبتتشال مع الاستيراد
+      const { collection, getDocs } = await import('firebase/firestore')
+      const oldOffers = await getDocs(collection(db, 'offers'))
+      let offersRemoved = 0
+      for (const d of oldOffers.docs) { await deleteDoc(doc(db, 'offers', d.id)); offersRemoved += 1 }
+      setNote(`اتنقل ${items.length} صنف من المنيو، واتمسح ${removed} صنف قديم و${offersRemoved} عرض قديم.`)
+      reload()
+    } catch {
+      setNote('الاستيراد مكملش — جرّب تاني.')
+    }
+    setBusy(false)
+  }
+
   if (!docs) return <p className="mt-8 text-b1 text-ink-mute">بيحمّل…</p>
-  return <EditableItems coll="menu" docs={docs} reload={reload} fields={[['name', 'الاسم', 'flex-1'], ['price', 'السعر', 'w-24'], ['badge', 'بادج', 'w-28']]} />
+  return (
+    <div>
+      <div className="mt-6 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-paper p-4">
+        <Button variant="outline" size="sm" onClick={importMenu} disabled={busy}>
+          {busy ? 'بيستورد…' : 'استيراد منيو الموقع'}
+        </Button>
+        <span className="text-b2 text-ink-soft">بيكتب منيو الموقع على قاعدة البيانات، ويمسح الأصناف والعروض القديمة.</span>
+        {note && <span className="w-full text-b2 font-semibold text-red-600">{note}</span>}
+      </div>
+      <EditableItems coll="menu" docs={docs} reload={reload} fields={[['name', 'الاسم', 'flex-1'], ['price', 'السعر', 'w-24'], ['badge', 'بادج', 'w-28']]} />
+    </div>
+  )
 }
