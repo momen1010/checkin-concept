@@ -5,6 +5,7 @@ import Badge from '@/design/components/Badge.jsx'
 import PriceTag from '@/design/components/PriceTag.jsx'
 import { items } from '@/data/menu.js'
 import { useTray } from '@/features/tray/TrayContext.jsx'
+import ItemImage from '@/design/components/ItemImage.jsx'
 
 // the featured meal: the house signature, with a safe fallback so a menu
 // change can never leave this button pointing at an item that no longer exists
@@ -86,11 +87,10 @@ export default function Hero() {
           className="relative lg:col-span-6"
         >
           <div className="relative overflow-hidden rounded-xl border border-line shadow-lg">
-            <motion.img
-              src="/images/hero-combo.webp" alt="باكيت فراخ مقرمشة مع برجر ولودد فرايز"
-              style={{ y: parallaxY, scale: 1.14 }}
-              className="aspect-[16/10] w-full object-cover"
-            />
+            <div className="relative flex aspect-[16/10] w-full items-center justify-center bg-cream">
+              <div aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(200,16,46,0.10),transparent_60%)]" />
+              <img src="/images/logo-mark.png" alt="مطعم الشريعي" className="relative h-2/3 w-auto object-contain" />
+            </div>
           </div>
 
           {/* floating product card */}
@@ -98,7 +98,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 20, rotate: -4 }} animate={{ opacity: 1, y: 0, rotate: -2 }} transition={{ duration: 0.55, delay: 0.42, ease }}
             className="absolute -bottom-6 end-6 flex items-center gap-3 rounded-lg border border-line bg-paper p-3 pe-4 shadow-lg sm:end-10"
           >
-            <img src={bucket.img} alt="" className="h-14 w-14 rounded-md object-cover" />
+            <ItemImage src={bucket.img} name={bucket.name} className="h-14 w-14 rounded-md" />
             <div>
               <div className="font-display text-b1 font-bold">{bucket.name}</div>
               <div className="flex items-center gap-2">
