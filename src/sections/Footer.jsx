@@ -28,7 +28,7 @@ export default function Footer() {
         </div>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-cream/15 pt-6 text-cap text-cream/50">
           <span>© ٢٠٢٦ مطعم الشريعي — كل الحقوق محفوظة</span>
-          <span dir="ltr">elshre3y · DESIGN SYSTEM v1.0</span>
+          <span className="text-cream/40">الصور توضيحية لنوع الأطباق، مش صور أطباق المطعم نفسه.</span>
         </div>
       </div>
     </footer>
