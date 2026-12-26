@@ -222,7 +222,7 @@ export default function Track() {
             )}
 
             {state.data.status === 'cancelled' && (
-              <p className="mt-3 text-b2 font-semibold text-red-600">الطلب اتلغى — كلمنا على <a href="tel:01140333302" className="num underline" dir="ltr">01140333302</a>.</p>
+              <p className="mt-3 text-b2 font-semibold text-red-600">الطلب اتلغى — كلمنا على <a href="tel:01119346488" className="num underline" dir="ltr">01119346488</a>.</p>
             )}
           </div>
         )}
