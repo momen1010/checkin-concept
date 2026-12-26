@@ -8,6 +8,7 @@ import { branches } from '@/data/menu.js'
 import { useMenu } from '@/lib/useMenu.js'
 import { pickUpsells } from '@/lib/upsell.js'
 import ItemImage from '@/design/components/ItemImage.jsx'
+import { photoFor } from '@/data/foodPhotos.js'
 import { newOrderCode, phoneHash } from '@/lib/codes.js'
 import AlsoOrdered from '@/components/AlsoOrdered.jsx'
 import { useTray } from './TrayContext.jsx'
@@ -187,7 +188,7 @@ export default function TrayPanel() {
                   <ul className="space-y-3">
                     {list.map(({ item, qty }) => (
                       <li key={item.id} className="flex items-center gap-3 rounded-lg border border-line bg-paper p-3">
-                        <ItemImage src={item.img} name={item.name} className="h-14 w-14 shrink-0 rounded-md" />
+                        <ItemImage src={photoFor(item)} name={item.name} className="h-14 w-14 shrink-0 rounded-md" />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5">
                             {item.offerId && <span className="rounded-pill bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white">عرض</span>}
