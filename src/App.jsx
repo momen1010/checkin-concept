@@ -8,7 +8,6 @@ import Header from '@/sections/Header.jsx'
 import Footer from '@/sections/Footer.jsx'
 import Home from '@/pages/Home.jsx'
 import MenuPage from '@/pages/MenuPage.jsx'
-import DesignSystem from '@/pages/DesignSystem.jsx'
 import NotFound from '@/pages/NotFound.jsx'
 import Admin from '@/pages/Admin.jsx'
 import Track from '@/pages/Track.jsx'
@@ -32,7 +31,6 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/menu" element={<MenuPage />} />
-            <Route path="/design" element={<DesignSystem />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="/track" element={<Track />} />
             <Route path="/d/:token" element={<Driver />} />
