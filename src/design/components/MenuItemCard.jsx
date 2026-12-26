@@ -34,8 +34,8 @@ export default function MenuItemCard({ item, layout = 'card' }) {
 
   if (layout === 'row') {
     return (
-      <div className="group flex min-w-0 items-center gap-3 rounded-lg border border-line bg-paper p-3 transition-all duration-2 ease-std hover:-translate-y-0.5 hover:shadow-md sm:gap-4">
-        <ItemImage src={photoFor(item)} name={item.name} className="h-14 w-14 shrink-0 rounded-md sm:h-16 sm:w-16" />
+      <div className="group flex min-w-0 items-center gap-3 rounded-lg border border-line bg-paper p-3 transition-all duration-200 ease-std hover:-translate-y-0.5 hover:shadow-md sm:gap-4">
+        <ItemImage src={photoFor(item)} name={item.name} className="h-16 w-16 shrink-0 rounded-md sm:h-20 sm:w-20" />
         <div className="min-w-0 flex-1">
           <h3 className="truncate font-display text-h3 font-bold">{item.name}</h3>
           {/* the badge rides the second line so a long dish name keeps the full width */}
