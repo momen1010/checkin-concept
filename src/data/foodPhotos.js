@@ -157,4 +157,10 @@ export const foodPhotos = {
   'zg-7': '/images/menu/fried-chicken.jpg',
 }
 
-export const photoFor = (item) => (item && (item.img || foodPhotos[item.id])) || ''
+export const photoFor = (item) => {
+  if (!item) return ''
+  if (item.img) return item.img
+  // a tray line carries the chosen size in its id: ftm-sogok--صغير
+  const base = String(item.id || '').split('--')[0]
+  return foodPhotos[base] || ''
+}
