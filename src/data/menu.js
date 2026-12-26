@@ -8,7 +8,7 @@
  */
 export const categories = [
   { id: 'pizza', name: 'بيتزا المطاعم' },
-  { id: 'sandwiches', name: 'الشطائر' },
+  { id: 'sandwiches', name: 'السندوتشات' },
   { id: 'combos', name: 'وجبات الشريعي' },
   { id: 'sweets', name: 'فطائر حلو' },
   { id: 'crepe-meals', name: 'كريب المطاعم' },
@@ -102,10 +102,18 @@ export const items = [
   { id: 'ex-mozzarella-sticks', cat: 'extras', name: 'إضافة صوابع جبنة موتزاريلا', price: 20 },
   { id: 'ex-romy', cat: 'extras', name: 'إضافة رومي', price: 20 },
   { id: 'ex-shkn', cat: 'extras', name: 'إضافة أي نوع الشكن', price: 45 },
-  { id: 'ex-batatis', cat: 'extras', name: 'إضافة بطاطس', price: 10 },
+  { id: 'ex-batatis', cat: 'extras', name: 'إضافة بطاطس', price: 10, badge: 'راجع السعر' },
   { id: 'ex-beef', cat: 'extras', name: 'إضافة أي نوع بيف', price: 45 },
   { id: 'ex-gambari', cat: 'extras', name: 'إضافة جمبري', price: 50 },
   { id: 'ex-rice', cat: 'extras', name: 'طبق أرز بسمتي', price: 30 },
+  { id: 'ex-sauce-cheddar', cat: 'extras', name: 'إضافة صوص شيدر', price: 20 },
+  { id: 'ex-sauce-ranch', cat: 'extras', name: 'إضافة صوص رانش', price: 20 },
+  { id: 'ex-sauce-bbq', cat: 'extras', name: 'إضافة صوص باربيكيو', price: 20 },
+  { id: 'ex-stuffing', cat: 'extras', name: 'إضافة حشو اطراف', price: 20, badge: 'راجع السعر' },
+  { id: 'ex-coleslaw', cat: 'extras', name: 'إضافة كول سلو', price: 15 },
+  { id: 'ex-toumiya', cat: 'extras', name: 'إضافة تومية', price: 5 },
+  { id: 'ex-kaiser', cat: 'extras', name: 'إضافة عيش كيزر', price: 5 },
+  { id: 'ex-chicken-piece', cat: 'extras', name: 'فرخ صدر او ورك للوجبة', price: 20 },
 
   // ── كريبة ومشربة ──
   { id: 'cd-koreiba', cat: 'crepe-drink', name: 'كريبة', sizes: SZ([['عادي', 60], ['M', 120], ['L', 230], ['XL', 460]]), price: 60, badge: 'راجع السعر' },
