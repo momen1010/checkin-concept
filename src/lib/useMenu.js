@@ -18,7 +18,9 @@ export function useMenu() {
     )
       .then((snap) => {
         if (!alive || snap.empty) return
-        setItems(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
+        // no dish photos of our own yet: a photo stored from the old menu must
+        // never reach the page, so the field is dropped on the way in
+        setItems(snap.docs.map((d) => ({ ...d.data(), id: d.id, img: '' })))
         setSource('firestore')
       })
       .catch(() => {})
