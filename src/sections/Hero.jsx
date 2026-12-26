@@ -6,7 +6,9 @@ import PriceTag from '@/design/components/PriceTag.jsx'
 import { items } from '@/data/menu.js'
 import { useTray } from '@/features/tray/TrayContext.jsx'
 
-const bucket = items.find((i) => i.id === 'big-dinner')
+// the featured meal: the house signature, with a safe fallback so a menu
+// change can never leave this button pointing at an item that no longer exists
+const bucket = items.find((i) => i.id === 'wg-super-elshary') || items.find((i) => i.available !== false) || items[0]
 const ease = [0.2, 0.7, 0.2, 1]
 
 /**
@@ -57,10 +59,12 @@ export default function Hero() {
             className="mt-8 flex flex-wrap items-center gap-3"
           >
             <Button to="/menu" size="lg">شوف المنيو كله</Button>
-            <Button variant="outline" size="lg" onClick={() => add(bucket)}>
-              جرّب الوجبة
-              <PriceTag value={bucket.price} size="sm" className="text-ink-soft" />
-            </Button>
+            {bucket && (
+              <Button variant="outline" size="lg" onClick={() => add(bucket)}>
+                جرّب الوجبة
+                <PriceTag value={bucket.price} size="sm" className="text-ink-soft" />
+              </Button>
+            )}
           </motion.div>
 
           <motion.div
