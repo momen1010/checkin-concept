@@ -1,16 +1,31 @@
 import { useEffect, useState } from 'react'
+import Button from '@/design/components/Button.jsx'
+import { useTray } from '@/features/tray/TrayContext.jsx'
 
-const HIDE_KEY = 'checkin-install-hidden'
+/**
+ * InstallPrompt — the "add to home screen" offer.
+ * It waits until the visitor has actually scrolled past the first screen, docks
+ * to the bottom edge, and a dismissal keeps it away for a week. It never shows
+ * while the order bar is docked in the same place.
+ */
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000
+const STORE_KEY = 'elshre3y-install-dismissed-at'
 
-/** InstallPrompt — small "ثبّت التطبيق" card, only when the browser offers install. */
 export default function InstallPrompt() {
   const [evt, setEvt] = useState(null)
-  const [hidden, setHidden] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const { count } = useTray()
 
   useEffect(() => {
-    try { if (localStorage.getItem(HIDE_KEY) === '1') setHidden(true) } catch { /* ignore */ }
+    let dismissedAt = 0
+    try { dismissedAt = Number(localStorage.getItem(STORE_KEY) || 0) } catch { /* private mode */ }
+    if (dismissedAt && Date.now() - dismissedAt < WEEK_MS) return undefined
+
     const onPrompt = (e) => { e.preventDefault(); setEvt(e) }
-    const onInstalled = () => { setEvt(null); setHidden(true) }
+    const onInstalled = () => {
+      try { localStorage.setItem(STORE_KEY, String(Date.now())) } catch { /* ignore */ }
+      setEvt(null)
+    }
     window.addEventListener('beforeinstallprompt', onPrompt)
     window.addEventListener('appinstalled', onInstalled)
     return () => {
@@ -19,33 +34,60 @@ export default function InstallPrompt() {
     }
   }, [])
 
-  if (!evt || hidden) return null
+  // a meaningful scroll: past the hero and the first band, never on the first screen
+  useEffect(() => {
+    if (!evt) return undefined
+    const onScroll = () => {
+      if (window.scrollY > Math.max(window.innerHeight, 640)) setScrolled(true)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [evt])
+
+  const shown = scrolled && Boolean(evt) && count === 0
+
+  // reserve the strip it occupies so nothing at the end of the page sits under it
+  useEffect(() => {
+    if (!shown) return undefined
+    const before = document.body.style.paddingBottom
+    document.body.style.paddingBottom = 'calc(5rem + env(safe-area-inset-bottom, 0px))'
+    return () => { document.body.style.paddingBottom = before }
+  }, [shown])
+
+  if (!shown) return null
+
+  const dismiss = () => {
+    setScrolled(false)
+    try { localStorage.setItem(STORE_KEY, String(Date.now())) } catch { /* ignore */ }
+  }
 
   const install = async () => {
     try {
       await evt.prompt()
       await evt.userChoice
-      setEvt(null)
-    } catch { /* user dismissed */ }
-  }
-
-  const dismiss = () => {
-    setHidden(true)
-    try { localStorage.setItem(HIDE_KEY, '1') } catch { /* ignore */ }
+    } catch { /* the visitor closed the browser sheet */ }
+    dismiss()
   }
 
   return (
-    <div className="fixed start-3 bottom-4 z-40 w-[min(20rem,calc(100vw-1.5rem))] rounded-lg border border-line bg-paper p-3 shadow-lg">
-      <div className="flex items-start gap-2">
-        <img src="/images/icon-192.png" alt="" className="h-9 w-9 rounded-md" />
-        <div className="min-w-0 flex-1">
-          <p className="font-display text-b2 font-bold">ثبّت الشريعي على موبايلك</p>
-          <p className="mt-0.5 text-cap text-ink-mute">تطبيق بيفتح بنقرة، وأسرع من المتصفح.</p>
-          <div className="mt-2 flex gap-2">
-            <button onClick={install} className="rounded-pill bg-red-600 px-3 py-1 text-cap font-bold text-white">ثبّت</button>
-            <button onClick={dismiss} className="rounded-pill border border-line px-3 py-1 text-cap font-bold text-ink-soft">مش دلوقتي</button>
-          </div>
-        </div>
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-ink bg-paper px-4 py-2.5 shadow-lg">
+      <div className="mx-auto flex max-w-shell items-center gap-3">
+        <img src="/images/icon-192.png" alt="" width="40" height="40" className="h-10 w-10 shrink-0 rounded-md" />
+        <p className="min-w-0 flex-1 text-cap font-semibold leading-snug text-ink-soft sm:text-b2">
+          ثبّت الشريعي على موبايلك — بيفتح بنقرة وأسرع من المتصفح.
+        </p>
+        <Button size="sm" onClick={install}>ثبّت</Button>
+        <button
+          type="button"
+          onClick={dismiss}
+          aria-label="اقفل الرسالة"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-pill border border-line text-ink-soft transition-colors duration-2 hover:border-ink hover:text-ink"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
       </div>
     </div>
   )
