@@ -99,9 +99,6 @@ export default function MenuItemCard({ item, layout = 'card', onOpen, query = ''
             {soldOut && <span className="rounded-pill bg-ink/10 px-2 py-0.5 text-[0.68rem] font-semibold text-ink-soft">خلصان</span>}
             {!soldOut && sale && <span className="rounded-pill bg-red-600 px-2 py-0.5 text-[0.68rem] font-bold text-white">عرض</span>}
             {Sizes}
-            {item.badge && !sale && !soldOut && (
-              <span className="rounded-pill border border-line px-2 py-0.5 text-[0.68rem] font-semibold text-ink-mute">{item.badge}</span>
-            )}
           </div>
         </div>
         <AddButton />
@@ -141,9 +138,6 @@ export default function MenuItemCard({ item, layout = 'card', onOpen, query = ''
         <div className="mt-3 flex items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             {Sizes}
-            {item.badge && !sale && !soldOut && (
-              <span className="rounded-pill border border-line px-2 py-0.5 text-[0.68rem] font-semibold text-ink-mute">{item.badge}</span>
-            )}
           </div>
           <AddButton />
         </div>
