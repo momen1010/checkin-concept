@@ -12,8 +12,9 @@ export const site = {
   url: 'https://checkin-concept.vercel.app', // PLACEHOLDER until custom domain
   currency: 'ج.م',
   // Real restaurant contacts (from the owner):
-  phone: '01140333302',        // restaurant hotline — call button & branches
+  phone: '01119346488',        // restaurant hotline — call button & branches
   whatsapp: '201119346488',     // WhatsApp orders go to the owner's number
+  address: 'مركز الفشن',        // the only address the owner has given so far
   deliveryFee: 30,             // EGP, flat
   hours: 'مفتوحين ٢٤ ساعة',
 }
