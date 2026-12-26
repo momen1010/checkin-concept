@@ -77,12 +77,23 @@ export default function Hero() {
           initial={{ opacity: 0, scale: 0.96, y: 24 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.12, ease }}
           className="relative lg:col-span-6"
         >
-          <div className="relative overflow-hidden rounded-xl border border-line shadow-lg">
-            <div className="relative flex aspect-[16/10] w-full items-center justify-center bg-cream">
-              <div aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(200,16,46,0.10),transparent_60%)]" />
-              <img src="/images/logo-mark.png" alt="مطعم الشريعي" className="relative h-2/3 w-auto object-contain" />
+          <figure className="relative overflow-hidden rounded-xl border border-line bg-cream shadow-lg">
+            <div className="relative aspect-[4/5] w-full sm:aspect-[16/10] lg:aspect-[4/5]">
+              <img
+                src="/images/menu/pizza-meat.jpg"
+                alt="بيتزا لحمة مفرومة"
+                width={800}
+                height={1000}
+                fetchPriority="high"
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+              <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/30 via-transparent to-transparent" />
+              <figcaption className="absolute bottom-3 start-3 rounded-pill bg-cream/90 px-3 py-1 text-cap font-semibold text-ink-soft">
+                صورة توضيحية
+              </figcaption>
             </div>
-          </div>
+          </figure>
 
           {/* floating product card */}
           <motion.div
