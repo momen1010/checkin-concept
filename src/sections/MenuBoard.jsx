@@ -3,31 +3,64 @@ import SectionHeading from '@/design/components/SectionHeading.jsx'
 import Tabs from '@/design/components/Tabs.jsx'
 import MenuItemCard from '@/design/components/MenuItemCard.jsx'
 import SearchField from '@/design/components/SearchField.jsx'
+import DishSheet from '@/design/components/DishSheet.jsx'
 import Button from '@/design/components/Button.jsx'
 import Reveal from '@/design/components/Reveal.jsx'
 import { categories } from '@/data/menu.js'
 import { useMenu } from '@/lib/useMenu.js'
 
+/** Skeleton rows while the menu is still empty (Firestore slow or offline). */
+function SkeletonRow() {
+  return (
+    <div className="flex min-h-[7rem] animate-pulse items-center gap-3 rounded-lg border border-line bg-paper p-3 sm:gap-4">
+      <div className="h-20 w-20 shrink-0 rounded-md bg-cream" />
+      <div className="flex-1 space-y-2">
+        <div className="h-4 w-2/3 rounded-pill bg-cream" />
+        <div className="h-3 w-1/2 rounded-pill bg-cream" />
+        <div className="h-3 w-1/3 rounded-pill bg-cream" />
+      </div>
+      <div className="h-11 w-11 shrink-0 rounded-pill bg-cream" />
+    </div>
+  )
+}
+
 /**
  * MenuBoard — searchable, tabbed menu grid.
- * `full` (menu page): adds instant search, spicy filter, result count, empty state.
+ * `full` (menu page): instant search, spicy filter, result count, dish sheet,
+ * empty state that points at the closest section.
  */
 export default function MenuBoard({ full = false }) {
   const [cat, setCat] = useState('all')
   const [q, setQ] = useState('')
   const [spicyOnly, setSpicyOnly] = useState(false)
+  const [sheetItem, setSheetItem] = useState(null)
   const tabs = useMemo(() => [{ id: 'all', name: 'الكل' }, ...categories], [])
   const { items } = useMenu()
 
+  const needle = q.trim()
   const list = useMemo(() => {
-    const needle = q.trim()
     return items.filter((i) => {
       if (cat !== 'all' && i.cat !== cat) return false
       if (spicyOnly && !i.spicy) return false
       if (needle && !(`${i.name} ${i.desc}`.includes(needle))) return false
       return true
     })
-  }, [items, cat, q, spicyOnly])
+  }, [items, cat, needle, spicyOnly])
+
+  // where to send someone whose search found nothing: the section that shares
+  // the most words with what they typed, then the first section with anything
+  const suggestion = useMemo(() => {
+    if (list.length || !needle) return null
+    const words = needle.split(/\s+/).filter(Boolean)
+    let best = null
+    for (const c of categories) {
+      const hits = items.filter((i) => i.cat === c.id && words.some((w) => `${i.name} ${i.desc}`.includes(w))).length
+      const nameHit = words.some((w) => c.name.includes(w)) ? 1 : 0
+      const score = hits + nameHit * 5
+      if (score > 0 && (!best || score > best.score)) best = { id: c.id, name: c.name, score }
+    }
+    return best
+  }, [list.length, needle, items, categories])
 
   return (
     <section aria-labelledby="board" className="py-section">
@@ -75,7 +108,7 @@ export default function MenuBoard({ full = false }) {
         </div>
 
         {full && (
-          <p className="mt-4 text-b2 text-ink-mute" role="status">
+          <p className="mt-4 text-b2 text-ink-mute" role="status" aria-live="polite">
             <span className="num font-semibold text-ink">{list.length}</span> صنف
           </p>
         )}
@@ -86,21 +119,31 @@ export default function MenuBoard({ full = false }) {
           aria-labelledby={`tab-${cat}`}
           className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2"
         >
-          {(full ? list : list.slice(0, 8)).map((item) => <MenuItemCard key={item.id} item={item} layout="row" />)}
+          {items.length === 0
+            ? Array.from({ length: 6 }, (_, i) => <SkeletonRow key={i} />)
+            : (full ? list : list.slice(0, 8)).map((item) => (
+                <MenuItemCard key={item.id} item={item} layout="row" onOpen={setSheetItem} query={needle} />
+              ))}
         </div>
 
-        {full && list.length === 0 && (
-          <div className="mt-6 rounded-lg border border-dashed border-line bg-paper p-10 text-center">
-            <p className="font-display text-h2 font-extrabold">مفيش نتايج</p>
-            <p className="mt-2 text-b1 text-ink-soft">جرّب كلمة تانية، أو شيل فلتر الحار.</p>
-            <Button
-              variant="outline"
-              size="sm"
-              className="mt-5"
-              onClick={() => { setQ(''); setSpicyOnly(false); setCat('all') }}
-            >
-              امسح الفلاتر
-            </Button>
+        {full && items.length > 0 && list.length === 0 && (
+          <div className="mt-6 rounded-lg border border-dashed border-line bg-paper p-8 text-center">
+            <p className="font-display text-h2 font-extrabold">مفيش نتايج لـ «{needle}»</p>
+            <p className="mt-2 text-b1 text-ink-soft">
+              {suggestion
+                ? `أقرب قسم للي بتدوّر عليه هو «${suggestion.name}».`
+                : 'جرّب كلمة تانية، أو شوف المنيو كله.'}
+            </p>
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              {suggestion && (
+                <Button variant="primary" size="sm" onClick={() => { setCat(suggestion.id); setQ('') }}>
+                  افتح «{suggestion.name}»
+                </Button>
+              )}
+              <Button variant="outline" size="sm" onClick={() => { setQ(''); setSpicyOnly(false); setCat('all') }}>
+                امسح الفلاتر
+              </Button>
+            </div>
           </div>
         )}
 
@@ -110,6 +153,8 @@ export default function MenuBoard({ full = false }) {
           </Reveal>
         )}
       </div>
+
+      <DishSheet item={sheetItem} menu={items} onClose={() => setSheetItem(null)} />
     </section>
   )
 }
