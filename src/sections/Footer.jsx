@@ -29,7 +29,6 @@ export default function Footer() {
         <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-cream/15 pt-6 text-cap text-cream/50">
           <span>© ٢٠٢٦ مطعم الشريعي — كل الحقوق محفوظة</span>
           <span className="text-cream/40">الصور توضيحية لنوع الأطباق، مش صور أطباق المطعم نفسه.</span>
-          <a href="/images/menu/CREDITS.md" className="link-underline text-cream/40 hover:text-cream/70">مصادر الصور</a>
         </div>
       </div>
     </footer>
