@@ -155,7 +155,7 @@ function EditableItems({ coll, docs, reload, fields }) {
       {docs.map((d) => (
         <div key={d.id} className="rounded-lg border border-line bg-cream p-5">
           <div className="flex flex-wrap items-center gap-3">
-            <img src={d.img} alt="" className="h-14 w-14 rounded-md object-cover" />
+            <ItemImage src={d.img} name={d.name} className="h-14 w-14 rounded-md" />
             {fields.map(([k, label, w]) => (
               <label key={k} className={`block ${w || 'flex-1'} min-w-28`}>
                 <span className="mb-1 block text-cap font-semibold text-ink-mute">{label}</span>
@@ -197,7 +197,7 @@ function MenuAdmin() {
       const { items } = await import('@/data/menu.js')
       for (let i = 0; i < items.length; i += 1) {
         const it = items[i]
-        await setDoc(doc(db, 'menu', it.id), { ...it, sort: i }, { merge: true })
+        await setDoc(doc(db, 'menu', it.id), { ...it, img: '', sort: i }, { merge: true })
       }
       const keep = new Set(items.map((it) => it.id))
       let removed = 0
