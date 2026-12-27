@@ -145,7 +145,7 @@ export default function Driver() {
 
   if (phase === 'opening') {
     return (
-      <main className="bg-cream py-section">
+      <main className="bg-canvas py-section">
         <div className="shell max-w-xl text-center">
           <p className="text-b1 text-ink-mute">بنجهّز الطلب…</p>
         </div>
@@ -155,7 +155,7 @@ export default function Driver() {
 
   if (phase === 'invalid' || phase === 'expired') {
     return (
-      <main className="bg-cream py-section">
+      <main className="bg-canvas py-section">
         <div className="shell max-w-xl">
           <SectionHeading eyebrow="للسواق" title={phase === 'expired' ? 'اللينك خلص' : 'اللينك مش صالح'} />
           <p className="mt-4 rounded-lg border border-line bg-paper p-5 text-b1 text-ink-soft">
@@ -172,7 +172,7 @@ export default function Driver() {
   const left = expiresAt ? expiresAt - Date.now() : null
 
   return (
-    <main className="bg-cream py-section">
+    <main className="bg-canvas py-section">
       <div className="shell max-w-xl">
         <SectionHeading
           eyebrow="للسواق"

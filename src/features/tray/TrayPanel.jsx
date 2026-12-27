@@ -1,56 +1,77 @@
-import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import PriceTag, { egp } from '@/design/components/PriceTag.jsx'
 import Button from '@/design/components/Button.jsx'
+import ItemImage from '@/design/components/ItemImage.jsx'
 import { db } from '@/lib/firebase.js'
 import { site } from '@/config/site.js'
 import { branches } from '@/data/menu.js'
 import { useMenu } from '@/lib/useMenu.js'
 import { pickUpsells } from '@/lib/upsell.js'
-import ItemImage from '@/design/components/ItemImage.jsx'
 import { photoFor } from '@/data/foodPhotos.js'
 import { newOrderCode, phoneHash } from '@/lib/codes.js'
 import AlsoOrdered from '@/components/AlsoOrdered.jsx'
+import { num } from '@/lib/format.js'
 import { useTray } from './TrayContext.jsx'
 
 const inputCls =
-  'w-full rounded-md border border-line bg-paper px-4 py-2.5 font-body text-b1 text-ink placeholder:text-ink-mute focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600/20'
+  'w-full min-h-[48px] rounded-md border border-line bg-surface-soft px-4 text-b1 text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none'
 
-/** TrayPanel — slide-over order summary + checkout (FireStore orders + WhatsApp). */
+const LAST_KEY = 'checkin-last-order'
+
+/**
+ * TrayPanel — the order drawer.
+ * It is a receipt, not a second menu: divided rows, a compact stepper, the
+ * line total on the row, then subtotal, delivery and the total — and the
+ * total sits inside the button that commits it.
+ *
+ * Steps: cart → details → done. The order is written to Firestore (when it is
+ * configured) so the restaurant's dashboard sees it, and the same text can be
+ * sent on WhatsApp as a second channel.
+ */
 export default function TrayPanel() {
   const { open, setOpen, list, total, add, addMany, dec, remove, clear } = useTray()
-  const [step, setStep] = useState('cart') // cart | form | done
+  const [step, setStep] = useState('cart')
+  const [mode, setMode] = useState('delivery')
   const [form, setForm] = useState({ name: '', phone: '', address: '', notes: '', branch: branches[0]?.name || '' })
   const [trackCode, setTrackCode] = useState(null)
   const [lastOrder, setLastOrder] = useState(null)
   const [orderState, setOrderState] = useState({ status: 'idle', id: null })
   const [copied, setCopied] = useState(false)
-  const closeBtn = useRef(null)
-  const deliveryFee = site.deliveryFee || 0
-  const grandTotal = total + (list.length ? deliveryFee : 0)
+  const dlgRef = useRef(null)
+  const closeRef = useRef(null)
+
+  const deliveryFee = mode === 'delivery' && list.length ? site.deliveryFee || 0 : 0
+  const grandTotal = total + deliveryFee
+  const { items: menu } = useMenu()
+  const upsells = useMemo(() => pickUpsells(list, menu), [list, menu])
 
   useEffect(() => {
-    if (!open) return undefined
-    closeBtn.current?.focus()
-    const onKey = (e) => { if (e.key === 'Escape') setOpen(false) }
-    window.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
-    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = '' }
-  }, [open, setOpen])
+    const dlg = dlgRef.current
+    if (!dlg) return undefined
+    if (open && !dlg.open) {
+      dlg.showModal()
+      closeRef.current?.focus()
+      document.body.style.overflow = 'hidden'
+    }
+    if (!open && dlg.open) dlg.close()
+    return () => { document.body.style.overflow = '' }
+  }, [open])
 
-  useEffect(() => { if (!open) { setStep('cart'); setOrderState({ status: 'idle', id: null }); setTrackCode(null) } }, [open])
+  useEffect(() => {
+    if (open) return
+    setStep('cart')
+    setOrderState({ status: 'idle', id: null })
+    setTrackCode(null)
+  }, [open])
 
   // the last order this browser sent, kept on the device only, for a one-tap reorder
   useEffect(() => {
     if (!open) return
     try {
-      const raw = localStorage.getItem('checkin-last-order')
-      const parsed = raw ? JSON.parse(raw) : null
+      const parsed = JSON.parse(localStorage.getItem(LAST_KEY) || 'null')
       setLastOrder(Array.isArray(parsed?.lines) && parsed.lines.length ? parsed.lines : null)
     } catch { setLastOrder(null) }
   }, [open])
-
-  const { items: menu } = useMenu()
 
   const reorder = () => {
     if (!lastOrder?.length) return
@@ -60,25 +81,22 @@ export default function TrayPanel() {
       .filter((e) => e.item && e.item.name && e.item.price != null)
     if (entries.length) addMany(entries)
   }
-  const upsells = pickUpsells(list, menu)
 
-  // tracking link for the WhatsApp message: the order code only, never the
-  // phone, name or address (they stay in the message body, not in the URL)
   const trackLink = trackCode
-    ? `${typeof window !== 'undefined' ? window.location.origin : 'https://elshre3y.vercel.app'}/track?code=${trackCode}`
+    ? `${typeof window !== 'undefined' ? window.location.origin : site.url}/track?code=${trackCode}`
     : ''
 
   const orderText = () =>
     `طلب من موقع مطعم الشريعي${orderState.id ? ` — رقم ${orderState.id.slice(0, 6)}` : ''}\n` +
-    list.map(({ item, qty }) => `• ${item.offerId && !item.name.includes('عرض') ? 'عرض ' : ''}${item.name} ×${qty} — ${egp(item.price * qty)} ج.م`).join('\n') +
+    list.map(({ item, qty }) => `• ${item.name} ×${qty} — ${egp(item.price * qty)} ج.م`).join('\n') +
     `\nالمجموع: ${egp(total)} ج.م` +
-    `\nالتوصيل: ${egp(deliveryFee)} ج.م` +
+    (mode === 'delivery' ? `\nالتوصيل: ${egp(deliveryFee)} ج.م` : '\nاستلام من الفرع') +
     `\nالإجمالي: ${egp(grandTotal)} ج.م` +
     (form.branch ? `\nالفرع: ${form.branch}` : '') +
     (trackCode ? `\nرقم المتابعة: ${trackCode}` : '') +
     (form.name ? `\nالاسم: ${form.name}` : '') +
     (form.phone ? `\nالموبايل: ${form.phone}` : '') +
-    (form.address ? `\nالعنوان: ${form.address}` : '') +
+    (mode === 'delivery' && form.address ? `\nالعنوان: ${form.address}` : '') +
     (form.notes ? `\nملاحظات: ${form.notes}` : '') +
     (trackLink ? `\n\nشوف طلبك وصل فين:\n${trackLink}` : '')
 
@@ -94,7 +112,7 @@ export default function TrayPanel() {
     if (!db || orderState.status === 'sending') return
     setOrderState({ status: 'sending', id: null })
     try {
-      const { collection, addDoc, serverTimestamp } = await import('firebase/firestore')
+      const { collection, addDoc, doc, setDoc, serverTimestamp } = await import('firebase/firestore')
       const code = newOrderCode(8)
       const hashed = await phoneHash(form.phone)
       const ref = await addDoc(collection(db, 'orders'), {
@@ -109,12 +127,18 @@ export default function TrayPanel() {
         subtotal: total,
         deliveryFee,
         total: grandTotal,
-        customer: { name: form.name.trim(), phone: form.phone.trim(), address: form.address.trim(), notes: form.notes.trim(), branch: form.branch },
+        mode,
+        customer: {
+          name: form.name.trim(),
+          phone: form.phone.trim(),
+          address: mode === 'delivery' ? form.address.trim() : '',
+          notes: form.notes.trim(),
+          branch: form.branch,
+        },
         trackCode: code,
         status: 'new',
         createdAt: serverTimestamp(),
       })
-      const { doc, setDoc } = await import('firebase/firestore')
       // only a hash of the phone is stored: the lookup itself runs on the server
       await setDoc(doc(db, 'track', code), {
         status: 'new',
@@ -123,16 +147,9 @@ export default function TrayPanel() {
         updatedAt: serverTimestamp(),
       })
       try {
-        localStorage.setItem('checkin-last-order', JSON.stringify({
+        localStorage.setItem(LAST_KEY, JSON.stringify({
           savedAt: Date.now(),
-          lines: list.map(({ item, qty }) => ({
-            id: item.id,
-            name: item.name,
-            price: item.price,
-            qty,
-            img: item.img,
-            ...(item.offerId ? { offerId: item.offerId, oldPrice: item.oldPrice, includes: item.includes } : {}),
-          })),
+          lines: list.map(({ item, qty }) => ({ id: item.id, name: item.name, price: item.price, qty })),
         }))
       } catch { /* storage full or blocked */ }
       setTrackCode(code)
@@ -144,120 +161,150 @@ export default function TrayPanel() {
   }
 
   const waLink = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(orderText())}`
-
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
-  const formValid = form.name.trim().length >= 2 && /^[0-9+\s-]{8,}$/.test(form.phone.trim()) && form.address.trim().length >= 5
+  const formValid =
+    form.name.trim().length >= 2 &&
+    /^[0-9+\s-]{8,}$/.test(form.phone.trim()) &&
+    (mode === 'pickup' || form.address.trim().length >= 5)
+
+  const close = () => setOpen(false)
+
+  const Row = ({ label, value, hint }) => (
+    <div className="flex items-baseline justify-between gap-3 text-b2 text-ink-dim">
+      <span>
+        {label}
+        {hint && <span className="ms-1.5 text-cap text-ink-faint">{hint}</span>}
+      </span>
+      <span>{value}</span>
+    </div>
+  )
 
   return (
-    <AnimatePresence>
-      {open && (
-        <>
-          <motion.div
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-50 bg-ink/50 backdrop-blur-sm"
-            onClick={() => setOpen(false)}
-            aria-hidden
-          />
-          <motion.aside
-            role="dialog" aria-modal="true" aria-label="طلبك"
-            initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }}
-            transition={{ type: 'spring', stiffness: 320, damping: 34 }}
-            className="fixed inset-y-0 start-0 z-50 flex w-[min(100vw,26rem)] flex-col bg-cream shadow-lg"
+    <dialog
+      ref={dlgRef}
+      className="sh-drawer"
+      aria-labelledby="tray-title"
+      onClose={close}
+      onClick={(e) => { if (e.target === dlgRef.current) close() }}
+    >
+      <div className="flex h-full flex-col">
+        <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+          <h2 id="tray-title" className="flex items-center gap-2 font-display text-h1 font-bold text-ink">
+            {step === 'done' ? 'تم الطلب' : step === 'form' ? 'بيانات الطلب' : 'سلتك'}
+            {step === 'cart' && list.length > 0 && (
+              <span className="num rounded-pill bg-accent px-2 py-0.5 text-cap font-bold text-on-accent">{num(list.length)}</span>
+            )}
+          </h2>
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={close}
+            aria-label="اقفل الطلب"
+            className="grid h-10 w-10 place-items-center rounded-pill border border-line text-ink-dim transition-colors duration-2 hover:border-accent hover:text-accent"
           >
-            <div className="flex items-center justify-between border-b border-line px-5 py-4">
-              <h2 className="font-display text-h1 font-extrabold">
-                {step === 'done' ? 'تم الطلب' : step === 'form' ? 'بيانات التوصيل' : 'طلبك'}
-              </h2>
-              <button
-                ref={closeBtn}
-                onClick={() => setOpen(false)}
-                aria-label="اقفل الطلب"
-                className="flex h-10 w-10 items-center justify-center rounded-pill border border-line bg-paper transition-colors duration-2 hover:border-ink"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6L6 18"/></svg>
-              </button>
-            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
 
-            <div className="flex-1 overflow-y-auto px-5 py-4">
-              {list.length === 0 && step === 'cart' ? (
-                <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
-                  <span aria-hidden>
-                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="text-ink-mute"><path d="M4 12h16a8 8 0 0 1-16 0Z"/><path d="M7 12a5 5 0 0 1 10 0"/><path d="M12 7V5"/><path d="M10 4h4"/></svg>
-                  </span>
-                  <p className="text-b1 text-ink-soft">الطلب فاضي. اختار من المنيو اللي على مزاجك.</p>
-                  <Button variant="outline" size="sm" onClick={() => setOpen(false)}>ارجع للمنيو</Button>
-                </div>
-              ) : step === 'done' ? (
-                <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
-                  <span className="flex h-16 w-16 items-center justify-center rounded-pill bg-green-100 text-green-700">
-                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m4 12 5 5L20 6"/></svg>
-                  </span>
-                  <h3 className="font-display text-h1 font-extrabold">طلبك وصل للمطعم</h3>
-                  <p className="text-b1 text-ink-soft">
-                    رقم المتابعة: <span className="num font-bold text-ink" dir="ltr">{trackCode}</span>
-                    <br />تابع حالة طلبك من صفحة <a href={`/track?code=${trackCode}`} className="font-semibold text-red-600 underline">تتبع الطلب</a> برقم المتابعة ورقم موبايلك.
-                  </p>
-                  <Button href={waLink} variant="yellow" size="md" target="_blank" rel="noreferrer">
-                    ابعت الطلب واتساب كمان
-                  </Button>
-                  <Button variant="ghost" size="sm" onClick={() => { clear(); setOpen(false) }}>تمام</Button>
-                </div>
-              ) : (
+        <div className="flex-1 overflow-y-auto overscroll-contain px-4">
+          {list.length === 0 && step !== 'done' ? (
+            <div className="flex h-full flex-col items-center justify-center gap-3 py-10 text-center">
+              <span className="grid h-20 w-20 place-items-center rounded-pill bg-accent/10 text-accent" aria-hidden>
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="9" cy="21" r="1" /><circle cx="20" cy="21" r="1" />
+                  <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6" />
+                </svg>
+              </span>
+              <p className="font-display text-h2 font-bold text-ink">السلة فاضية</p>
+              <p className="max-w-[24ch] text-b2 text-ink-mute">ابدأ من المنيو، وكل اللي يعجبك هيستناك هنا.</p>
+              <Button size="sm" onClick={close} to="/menu">تصفح المنيو</Button>
+            </div>
+          ) : step === 'done' ? (
+            <div className="flex h-full flex-col items-center justify-center gap-4 py-10 text-center">
+              <span className="grid h-16 w-16 place-items-center rounded-pill bg-emerald-600 text-white" aria-hidden>
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m4 12 5 5L20 6" /></svg>
+              </span>
+              <h3 className="font-display text-h1 font-bold text-ink">طلبك وصل للمطعم</h3>
+              <p className="text-b1 text-ink-dim">
+                رقم المتابعة: <span className="num font-bold text-accent" dir="ltr">{trackCode}</span>
+                <br />
+                تابع حالة طلبك من صفحة{' '}
+                <a href={`/track?code=${trackCode}`} className="font-semibold text-accent underline decoration-dotted underline-offset-4">تتبع الطلب</a>{' '}
+                برقم المتابعة ورقم موبايلك.
+              </p>
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button href={waLink} size="md" target="_blank" rel="noreferrer">ابعت الطلب واتساب كمان</Button>
+                <Button variant="outline" size="md" onClick={() => { clear(); close() }}>تمام</Button>
+              </div>
+            </div>
+          ) : (
+            <>
+              {step === 'cart' && (
                 <>
-                  {step === 'cart' && lastOrder?.length > 0 && (
+                  {lastOrder?.length > 0 && (
                     <button
                       type="button"
                       onClick={reorder}
-                      className="mb-4 flex w-full items-center justify-between gap-3 rounded-lg border-2 border-dashed border-line bg-paper px-4 py-3 text-start transition-colors duration-2 hover:border-red-600"
+                      className="mt-3 flex w-full items-center justify-between gap-3 rounded-lg border border-dashed border-line px-4 py-3 text-start transition-colors duration-2 hover:border-accent"
                     >
                       <span>
-                        <span className="block font-display text-b1 font-bold">اطلب نفس الطلب تاني</span>
-                        <span className="block text-cap text-ink-mute">{lastOrder.length} صنف من آخر طلب ليك</span>
+                        <span className="block font-display text-b1 font-bold text-ink">اطلب نفس الطلب تاني</span>
+                        <span className="block text-cap text-ink-mute">{num(lastOrder.length)} صنف من آخر طلب ليك</span>
                       </span>
-                      <span className="shrink-0 rounded-pill bg-red-600 px-3 py-1.5 text-cap font-bold text-white">زوّده</span>
+                      <span className="shrink-0 rounded-pill bg-accent px-3 py-1.5 text-cap font-bold text-on-accent">زوّده</span>
                     </button>
                   )}
-                  <ul className="space-y-3">
+
+                  <ul className="divide-y divide-line-soft">
                     {list.map(({ item, qty }) => (
-                      <li key={item.id} className="flex items-center gap-3 rounded-lg border border-line bg-paper p-3">
-                        <ItemImage src={photoFor(item)} name={item.name} className="h-14 w-14 shrink-0 rounded-md" />
+                      <li key={item.id} className="flex gap-3 py-3.5">
+                        <ItemImage src={photoFor(item)} name="" ratio="aspect-square" className="h-16 w-16 shrink-0 rounded-md" />
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5">
-                            {item.offerId && <span className="rounded-pill bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white">عرض</span>}
-                            <span className="truncate font-display text-b1 font-bold">{item.name}</span>
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="line-clamp-2 font-display text-b1 font-bold leading-snug text-ink">{item.name}</p>
+                            <button
+                              type="button"
+                              onClick={() => remove(item.id)}
+                              aria-label={`احذف ${item.name}`}
+                              className="-me-1.5 grid h-8 w-8 shrink-0 place-items-center rounded-pill text-ink-faint transition-colors duration-1 hover:bg-accent/15 hover:text-accent"
+                            >
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                                <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" />
+                              </svg>
+                            </button>
                           </div>
-                          <div className="flex items-center gap-2">
-                            {item.oldPrice ? <span className="num text-cap text-ink-mute line-through">{egp(item.oldPrice)} ج.م</span> : null}
-                            <PriceTag value={item.price} size="sm" className={item.offerId ? 'text-red-600' : 'text-ink-mute'} />
+                          {item.oldPrice ? (
+                            <p className="num mt-0.5 text-cap text-ink-faint line-through">{egp(item.oldPrice)} ج.م</p>
+                          ) : null}
+                          <div className="mt-2.5 flex items-center justify-between gap-2">
+                            <div className="flex items-center rounded-pill border border-line bg-inset">
+                              <button type="button" aria-label={`قلل ${item.name}`} onClick={() => dec(item.id)}
+                                className="grid h-9 w-9 place-items-center rounded-pill text-lg leading-none text-ink-dim hover:text-accent">−</button>
+                              <span className="num w-7 text-center text-b2 font-bold text-ink" aria-live="polite">{num(qty)}</span>
+                              <button type="button" aria-label={`زود ${item.name}`} onClick={() => add(item, { open: false })}
+                                className="grid h-9 w-9 place-items-center rounded-pill text-lg leading-none text-ink-dim hover:text-accent">+</button>
+                            </div>
+                            <PriceTag value={item.price * qty} size="md" />
                           </div>
                         </div>
-                        <div className="flex items-center gap-1">
-                          <button onClick={() => dec(item.id)} aria-label="قلل" className="flex h-8 w-8 items-center justify-center rounded-pill border border-line bg-paper font-bold transition-colors hover:border-ink">−</button>
-                          <span className="num w-6 text-center font-display font-bold">{qty}</span>
-                          <button onClick={() => add(item)} aria-label="زود" className="flex h-8 w-8 items-center justify-center rounded-pill border border-line bg-paper font-bold transition-colors hover:border-ink">+</button>
-                        </div>
-                        <button onClick={() => remove(item.id)} aria-label={`شيل ${item.name}`} className="text-ink-mute transition-colors hover:text-red-600">
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
-                        </button>
                       </li>
                     ))}
                   </ul>
 
-                  {step === 'cart' && <AlsoOrdered list={list} menu={menu} onAdd={add} />}
-
-                  {step === 'cart' && upsells.length > 0 && (
-                    <div className="mt-5 rounded-lg border border-dashed border-line bg-paper/60 p-3">
+                  {upsells.length > 0 && (
+                    <div className="my-3 rounded-lg border border-dashed border-line p-3">
                       <p className="mb-2 text-cap font-bold text-ink-mute">تنساش تضيف؟</p>
                       <div className="flex flex-wrap gap-2">
                         {upsells.map((u) => (
                           <button
                             key={u.id}
-                            onClick={() => add(u)}
-                            className="inline-flex items-center gap-1.5 rounded-pill border border-line bg-paper px-3 py-1.5 text-cap font-bold text-ink-soft transition-colors duration-2 hover:border-red-600 hover:text-red-600"
+                            type="button"
+                            onClick={() => add(u, { open: false })}
+                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-pill border border-line px-3 text-cap font-bold text-ink-dim transition-colors duration-2 hover:border-accent hover:text-accent"
                           >
-                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14"/></svg>
-                            {u.name}
+                            <span aria-hidden>+</span> {u.name}
                             <span className="num">{egp(u.price)}</span>
                           </button>
                         ))}
@@ -265,87 +312,123 @@ export default function TrayPanel() {
                     </div>
                   )}
 
-                  {step === 'form' && (
-                    <div className="mt-5 space-y-3 border-t border-line pt-5">
-                      <div>
-                        <label htmlFor="ord-name" className="mb-1 block text-b2 font-semibold">الاسم</label>
-                        <input id="ord-name" className={inputCls} value={form.name} onChange={set('name')} placeholder="اسمك" autoComplete="name" />
-                      </div>
-                      <div>
-                        <label htmlFor="ord-phone" className="mb-1 block text-b2 font-semibold">رقم الموبايل</label>
-                        <input id="ord-phone" className={inputCls} value={form.phone} onChange={set('phone')} placeholder="01xxxxxxxxx" inputMode="tel" autoComplete="tel" dir="ltr" />
-                      </div>
-                      <div>
-                        <label htmlFor="ord-address" className="mb-1 block text-b2 font-semibold">العنوان بالتفصيل</label>
-                        <input id="ord-address" className={inputCls} value={form.address} onChange={set('address')} placeholder="الشارع، رقم العمارة، الدور، علامة مميزة" autoComplete="street-address" />
-                      </div>
-                      <div>
-                        <span className="mb-1 block text-b2 font-semibold">أقرب فرع ليك</span>
-                        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="الفرع">
-                          {branches.map((b) => (
-                            <button
-                              key={b.name}
-                              type="button"
-                              role="radio"
-                              aria-checked={form.branch === b.name}
-                              onClick={() => setForm((f) => ({ ...f, branch: b.name }))}
-                              className={`rounded-md border px-3 py-2 text-b2 font-bold transition-colors duration-2 ${form.branch === b.name ? 'border-red-600 bg-red-600 text-white' : 'border-line bg-paper text-ink-soft hover:border-ink'}`}
-                            >
-                              {b.name.replace('فرع ', '')}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                      <div>
-                        <label htmlFor="ord-notes" className="mb-1 block text-b2 font-semibold">ملاحظات (اختياري)</label>
-                        <input id="ord-notes" className={inputCls} value={form.notes} onChange={set('notes')} placeholder="من غير مخلل، صوص زيادة…" />
-                      </div>
-                      {orderState.status === 'error' && (
-                        <p className="text-center text-cap font-semibold text-red-600" role="alert">الطلب ما وصلش — جرّب تاني.</p>
-                      )}
-                    </div>
-                  )}
+                  <AlsoOrdered list={list} menu={menu} onAdd={(i) => add(i, { open: false })} />
                 </>
               )}
+
+              {step === 'form' && (
+                <div className="space-y-3 py-4">
+                  <div>
+                    <label htmlFor="ord-name" className="mb-1 block text-b2 font-bold text-ink">الاسم</label>
+                    <input id="ord-name" className={inputCls} value={form.name} onChange={set('name')} placeholder="اسمك" autoComplete="name" />
+                  </div>
+                  <div>
+                    <label htmlFor="ord-phone" className="mb-1 block text-b2 font-bold text-ink">رقم الموبايل</label>
+                    <input id="ord-phone" className={inputCls} value={form.phone} onChange={set('phone')} placeholder="01xxxxxxxxx" inputMode="tel" autoComplete="tel" dir="ltr" />
+                  </div>
+                  {mode === 'delivery' && (
+                    <div>
+                      <label htmlFor="ord-address" className="mb-1 block text-b2 font-bold text-ink">العنوان بالتفصيل</label>
+                      <input id="ord-address" className={inputCls} value={form.address} onChange={set('address')} placeholder="الشارع، رقم العمارة، الدور، علامة مميزة" autoComplete="street-address" />
+                    </div>
+                  )}
+                  <div>
+                    <span className="mb-1 block text-b2 font-bold text-ink">الفرع</span>
+                    <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="الفرع">
+                      {branches.map((b) => (
+                        <button
+                          key={b.name}
+                          type="button"
+                          role="radio"
+                          aria-checked={form.branch === b.name}
+                          onClick={() => setForm((f) => ({ ...f, branch: b.name }))}
+                          className={`min-h-[44px] rounded-md border px-3 text-b2 font-bold transition-colors duration-2 ${
+                            form.branch === b.name ? 'border-accent bg-accent text-on-accent' : 'border-line text-ink-dim hover:border-accent'
+                          }`}
+                        >
+                          {b.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <label htmlFor="ord-notes" className="mb-1 block text-b2 font-bold text-ink">ملاحظات (اختياري)</label>
+                    <input id="ord-notes" className={inputCls} value={form.notes} onChange={set('notes')} placeholder="من غير مخلل، صوص زيادة…" />
+                  </div>
+                  {orderState.status === 'error' && (
+                    <p className="text-center text-cap font-semibold text-accent" role="alert">
+                      الطلب ما وصلش — جرّب تاني، أو ابعته واتساب.
+                    </p>
+                  )}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+
+        {list.length > 0 && step !== 'done' && (
+          <div
+            className="space-y-3 border-t border-line bg-surface-soft p-4"
+            style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
+          >
+            <div className="grid grid-cols-2 gap-1 rounded-pill bg-inset p-1" role="group" aria-label="نوع الطلب">
+              {[['delivery', 'توصيل'], ['pickup', 'استلام من الفرع']].map(([v, t]) => (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={mode === v}
+                  onClick={() => setMode(v)}
+                  className={`min-h-[40px] rounded-pill text-b2 font-bold transition-colors duration-1 ${
+                    mode === v ? 'bg-accent text-on-accent shadow-accent-glow' : 'text-ink-mute hover:text-ink'
+                  }`}
+                >
+                  {t}
+                </button>
+              ))}
             </div>
 
-            {list.length > 0 && step !== 'done' && (
-              <div className="border-t border-line px-5 py-4">
-                <div className="mb-3 space-y-1">
-                  <div className="flex items-center justify-between text-b2 text-ink-soft">
-                    <span>المجموع</span>
-                    <PriceTag value={total} size="sm" />
-                  </div>
-                  <div className="flex items-center justify-between text-b2 text-ink-soft">
-                    <span>التوصيل</span>
-                    <PriceTag value={deliveryFee} size="sm" />
-                  </div>
-                  <div className="flex items-center justify-between border-t border-line pt-2">
-                    <span className="text-b1 font-bold">الإجمالي</span>
-                    <PriceTag value={grandTotal} size="lg" />
-                  </div>
-                </div>
-                {step === 'cart' ? (
-                  <div className="grid grid-cols-2 gap-2">
-                    <Button variant="yellow" onClick={() => setStep('form')}>كمّل الطلب</Button>
-                    <Button variant="ghost" size="md" onClick={clear} className="border border-line">فضّي الطلب</Button>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 gap-2">
-                    <Button variant="yellow" onClick={submitOrder} disabled={!formValid || orderState.status === 'sending'}>
-                      {orderState.status === 'sending' ? 'بيتبعت…' : 'أكّد الطلب'}
-                    </Button>
-                    <Button variant="ghost" size="md" onClick={() => setStep('cart')} className="border border-line">ارجع</Button>
-                  </div>
-                )}
-                <button type="button" onClick={copyOrder} className="mt-2 w-full text-center text-cap font-semibold text-ink-mute underline decoration-dotted underline-offset-4 hover:text-ink">
-                  {copied ? 'اتنسخ ✓' : 'انسخ الطلب نص'}
-                </button>
+            <div className="space-y-1.5">
+              <Row label="المجموع" value={<PriceTag value={total} size="sm" tone="ink" />} />
+              <Row
+                label="التوصيل"
+                value={mode === 'delivery' ? <PriceTag value={deliveryFee} size="sm" tone="ink" /> : 'مجاناً'}
+                hint={mode === 'pickup' ? 'استلام' : null}
+              />
+              <div className="mt-1 flex items-baseline justify-between gap-3 border-t border-line pt-2.5">
+                <span className="font-display text-h3 font-bold text-ink">الإجمالي</span>
+                <PriceTag value={grandTotal} size="lg" />
+              </div>
+            </div>
+
+            {step === 'cart' ? (
+              <button
+                type="button"
+                onClick={() => setStep('form')}
+                className="flex min-h-[52px] w-full items-center justify-between gap-2 rounded-pill bg-accent px-5 font-display text-h3 font-bold text-on-accent transition-colors duration-1 hover:bg-accent-hot"
+              >
+                <span>كمّل الطلب</span>
+                <span className="num text-b2 font-semibold">{egp(grandTotal)} ج.م</span>
+              </button>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <Button onClick={submitOrder} disabled={!formValid || orderState.status === 'sending'}>
+                  {orderState.status === 'sending' ? 'بيتبعت…' : 'أكّد الطلب'}
+                </Button>
+                <Button variant="outline" onClick={() => setStep('cart')}>ارجع</Button>
               </div>
             )}
-          </motion.aside>
-        </>
-      )}
-    </AnimatePresence>
+
+            <div className="flex items-center justify-between gap-2">
+              <button type="button" onClick={copyOrder} className="text-cap font-semibold text-ink-mute underline decoration-dotted underline-offset-4 hover:text-ink">
+                {copied ? 'اتنسخ ✓' : 'انسخ الطلب نص'}
+              </button>
+              <button type="button" onClick={clear} className="text-cap font-semibold text-ink-faint underline decoration-dotted underline-offset-4 hover:text-ink">
+                فضّي السلة
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </dialog>
   )
 }

@@ -1,95 +1,132 @@
 /* ============================================================
-   ELSHRE3Y DESIGN SYSTEM — tokens v1.0
-   Every colour, size, radius, shadow and motion value on the site
-   comes from this file. Nothing downstream hardcodes a raw value.
+   الشريعي DESIGN SYSTEM — tokens v2.0 (red + yellow, no black)
+   One source of truth for colour, type, spacing, radius, elevation
+   and motion. tailwind.config.js reads these variables, so a value
+   changed here changes the whole site.
+
+   The colour names are SEMANTIC, not literal:
+     canvas  = page field          surface = card
+     surface-soft = recessed well  ink     = type on the field
+     accent  = the action colour (vivid yellow)
+     brand   = the restaurant red, used ON yellow, never as a field
+
+   Every pair below was measured against WCAG 2.1:
+     ink/canvas 6.40 · dim/canvas 5.67 · mute/canvas 4.63
+     ink/surface 7.94 · dim/surface 7.03 · mute/surface 5.74
+     accent/canvas 4.76 · accent/surface 5.90 · on-accent/accent 8.96
+   faint (3.49) is for placeholders and disabled labels only.
    ============================================================ */
 
 :root {
-  /* --- Colour: brand red -----------------------------------
-     Sampled from the restaurant's sign: the lettering on the yellow
-     panel is a vivid red (#C8102E). A 4-step ramp keeps dark
-     sections, buttons and hover states in family, and every step
-     still clears 4.5:1 against white for button labels. */
-  --ci-red-900: #5A030B;
-  --ci-red-700: #8C0A18;
-  --ci-red-600: #C8102E; /* primary */
-  --ci-red-500: #D9121F; /* hover / accent */
+  /* --- RGB channels: Tailwind builds rgb(var(--x) / <alpha>) from
+         these, so every colour keeps working with /10, /40, /80 --- */
+  --sh-canvas-rgb: 184 8 14;
+  --sh-canvas-deep-rgb: 160 6 11;
+  --sh-surface-rgb: 158 6 11;
+  --sh-surface-soft-rgb: 139 4 9;
+  --sh-ink-rgb: 255 247 232;
+  --sh-accent-rgb: 255 212 0;
+  --sh-accent-hot-rgb: 255 225 77;
+  --sh-brand-rgb: 224 11 20;
+  --sh-on-accent-rgb: 107 2 8;
 
-  /* --- Colour: accent yellow -------------------------------
-     The sign's yellow panel (#FFC72C): used for accent bands,
-     stickers and highlights, always with dark ink on top. */
-  --ci-yellow-500: #F0B429;
-  --ci-yellow-400: #FFC72C;
-  --ci-yellow-200: #FFE9AE;
+  /* --- Colour: the field ----------------------------------
+     #B8080E is the sign's red, pushed to full saturation. The
+     surface steps go darker, not lighter: on a saturated red a
+     lighter card glares, a darker one recedes and lets the photo
+     and the yellow do the talking. */
+  --sh-canvas: #b8080e;
+  --sh-canvas-deep: #a0060b;
+  --sh-surface: #9e060b;
+  --sh-surface-soft: #8b0409;
 
-  /* --- Colour: neutrals (warm, never pure grey) ------------
-     The page canvas is the sign's yellow, held back to a pale
-     wash so long body text stays comfortable (15.9:1 with ink). */
-  --ci-cream: #FFF4CC; /* page canvas */
-  --ci-paper: #FFFDF2; /* cards */
-  --ci-ink: #1A1206;   /* text */
-  --ci-ink-soft: #4B3D22;
-  --ci-ink-mute: #6B5A38;
-  --ci-line: #F2E1A6;
+  /* --- Colour: hairlines and veils ------------------------ */
+  --sh-line: rgba(255, 247, 232, 0.2);
+  --sh-line-soft: rgba(255, 247, 232, 0.11);
+  --sh-scrim: rgba(120, 3, 8, 0.72);      /* over a photo */
+  --sh-backdrop: rgba(88, 2, 6, 0.72);    /* behind a dialog */
+  --sh-inset: rgba(60, 1, 4, 0.34);       /* recessed control */
+
+  /* --- Colour: type on the field --------------------------
+     Four steps only: full ink, then three de-emphasis levels.
+     Warm tints, not opacity: white at 70% turns pink on red. */
+  --sh-ink: #fff7e8;
+  --sh-ink-dim: #ffe6ce;
+  --sh-ink-mute: #fbcbb0;
+  --sh-ink-faint: #efa98f;
+
+  /* --- Colour: the action colour --------------------------
+     Vivid yellow. Anything yellow carries deep-red ink on it:
+     #6B0208 on #FFD400 is 8.96:1, so a yellow button is the most
+     readable thing on the page. */
+  --sh-accent: #ffd400;
+  --sh-accent-hot: #ffe14d;
+  --sh-on-accent: #6b0208;
+  --sh-brand: #e00b14;                    /* red for yellow surfaces and glows */
 
   /* --- Typography ------------------------------------------
-     Display: Baloo Bhaijaan 2 (Arabic + Latin, heavy + rounded).
-     Body: Rubik (Arabic + Latin, neutral). Fluid where it matters. */
-  --ci-text-d1: clamp(2.9rem, 7.6vw, 6.25rem);  /* hero */
-  --ci-text-d2: clamp(2.25rem, 5.2vw, 3.75rem); /* section statement */
-  --ci-text-d3: clamp(1.625rem, 3.2vw, 2.5rem); /* sub-headline */
-  --ci-text-h1: clamp(1.5rem, 2.6vw, 2rem);
-  --ci-text-h2: clamp(1.25rem, 2vw, 1.5rem);
-  --ci-text-h3: 1.125rem;
-  --ci-text-b1: 1.0625rem;
-  --ci-text-b2: 0.9375rem;
-  --ci-text-cap: 0.75rem;
+     Display: Reem Kufi (geometric Kufi, Arabic + Latin).
+     Body: IBM Plex Sans Arabic. Both load in index.html. */
+  --sh-font-display: 'Reem Kufi', Tajawal, system-ui, sans-serif;
+  --sh-font-body: 'IBM Plex Sans Arabic', Tajawal, system-ui, sans-serif;
+
+  --sh-text-d1: clamp(2.5rem, 6vw, 4rem);
+  --sh-text-d2: clamp(1.75rem, 3.4vw, 2.5rem);
+  --sh-text-h1: clamp(1.375rem, 2.2vw, 1.75rem);
+  --sh-text-h2: 1.25rem;
+  --sh-text-h3: 1.0625rem;
+  --sh-text-b1: 1rem;
+  --sh-text-b2: 0.875rem;
+  --sh-text-cap: 0.75rem;
+
+  --sh-leading-tight: 1.15;
+  --sh-leading-snug: 1.4;
+  --sh-leading-body: 1.7;
 
   /* --- Spacing: 4px base ----------------------------------- */
-  --ci-space-1: 0.25rem;
-  --ci-space-2: 0.5rem;
-  --ci-space-3: 0.75rem;
-  --ci-space-4: 1rem;
-  --ci-space-6: 1.5rem;
-  --ci-space-8: 2rem;
-  --ci-space-12: 3rem;
-  --ci-space-16: 4rem;
-  --ci-space-24: 6rem;
-  --ci-space-section: clamp(3.25rem, 6.5vw, 6rem); /* vertical rhythm between sections */
-  --ci-space-band: clamp(2.75rem, 5.5vw, 4.5rem);
+  --sh-space-1: 0.25rem;
+  --sh-space-2: 0.5rem;
+  --sh-space-3: 0.75rem;
+  --sh-space-4: 1rem;
+  --sh-space-5: 1.25rem;
+  --sh-space-6: 1.5rem;
+  --sh-space-8: 2rem;
+  --sh-space-12: 3rem;
+  --sh-space-section: clamp(2.5rem, 5vw, 4rem);
+  --sh-space-gutter: clamp(1rem, 4vw, 1.5rem);
 
   /* --- Radii ----------------------------------------------- */
-  --ci-radius-xs: 6px;
-  --ci-radius-sm: 10px;
-  --ci-radius-md: 16px;
-  --ci-radius-lg: 24px;
-  --ci-radius-xl: 36px;
-  --ci-radius-pill: 999px;
+  --sh-radius-sm: 8px;
+  --sh-radius-md: 12px;
+  --sh-radius-lg: 16px;
+  --sh-radius-xl: 24px;
+  --sh-radius-pill: 999px;
 
   /* --- Elevation ------------------------------------------- */
-  --ci-shadow-sm: 0 1px 2px rgba(26, 18, 6, 0.06);
-  --ci-shadow-md: 0 10px 28px -14px rgba(26, 18, 6, 0.28);
-  --ci-shadow-lg: 0 32px 70px -30px rgba(26, 18, 6, 0.38);
-  --ci-shadow-sticker: 6px 6px 0 var(--ci-ink);
-  --ci-shadow-inset: inset 0 0 0 1px var(--ci-line);
+  --sh-shadow-1: 0 1px 2px rgba(60, 1, 4, 0.35);
+  --sh-shadow-2: 0 10px 30px -18px rgba(60, 1, 4, 0.8);
+  --sh-shadow-3: 0 30px 70px -30px rgba(60, 1, 4, 0.9);
+  --sh-shadow-glow: 0 0 0 1px var(--sh-accent), 0 14px 40px -14px rgba(255, 212, 0, 0.45);
+  --sh-shadow-accent: 0 8px 26px -12px rgba(255, 212, 0, 0.5);
 
   /* --- Motion ---------------------------------------------- */
-  --ci-dur-1: 120ms;
-  --ci-dur-2: 220ms;
-  --ci-dur-3: 420ms;
-  --ci-ease-std: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --ci-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --sh-dur-1: 120ms;
+  --sh-dur-2: 220ms;
+  --sh-dur-3: 420ms;
+  --sh-ease-std: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --sh-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* --- Layout ---------------------------------------------- */
-  --ci-shell: 76rem; /* 1216px content width */
-  --ci-gutter: clamp(1rem, 4vw, 2.5rem);
-  --ci-header: 4.5rem;
+  --sh-shell: 72rem;
+  --sh-header-h: 4rem;
+
+  color-scheme: dark;
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --ci-dur-1: 0ms;
-    --ci-dur-2: 0ms;
-    --ci-dur-3: 0ms;
+    --sh-dur-1: 0ms;
+    --sh-dur-2: 0ms;
+    --sh-dur-3: 0ms;
   }
 }

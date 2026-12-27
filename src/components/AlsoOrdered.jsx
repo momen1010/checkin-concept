@@ -48,7 +48,7 @@ export default function AlsoOrdered({ list = [], menu = [], onAdd }) {
   const lead = list[0]?.item?.name
 
   return (
-    <div className="mt-5 rounded-lg border border-red-600/30 bg-red-50/60 p-3">
+    <div className="mt-5 rounded-lg border border-accent/30 bg-accent/10 p-3">
       <p className="mb-2 text-cap font-bold text-ink-soft">
         {fromPairs ? `اللي طلبوا ${lead} طلبوا كمان` : 'الأكثر طلبًا عند الزباين'}
       </p>
@@ -62,7 +62,7 @@ export default function AlsoOrdered({ list = [], menu = [], onAdd }) {
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14"/></svg>
             {item.name}
             <span className="num">{egp(item.price)}</span>
-            <span className="num rounded-pill bg-cream px-1.5 text-[10px] text-ink-mute">×{n}</span>
+            <span className="num rounded-pill bg-surface px-1.5 text-[10px] text-ink-mute">×{n}</span>
           </button>
         ))}
       </div>
