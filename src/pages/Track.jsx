@@ -144,7 +144,7 @@ export default function Track() {
   const lastSeenMin = state.data?.driverLastSeen ? Math.max(0, Math.round((Date.now() - state.data.driverLastSeen) / 60000)) : null
 
   return (
-    <main className="bg-cream py-section">
+    <main className="bg-canvas py-section">
       <div className="shell max-w-xl">
         <SectionHeading
           eyebrow="تتبع الطلب"
@@ -155,7 +155,7 @@ export default function Track() {
         />
         <form onSubmit={lookup} className="mt-8 space-y-3 rounded-lg border border-line bg-paper p-5 shadow-sm">
           {fromLink ? (
-            <div className="flex items-center justify-between rounded-md border border-line bg-cream px-4 py-2.5">
+            <div className="flex items-center justify-between rounded-md border border-line bg-surface px-4 py-2.5">
               <span className="text-b2 font-semibold">رقم متابعة طلبك</span>
               <span className="num text-b1 font-extrabold text-ink" dir="ltr">{code}</span>
             </div>
@@ -188,9 +188,9 @@ export default function Track() {
             </div>
 
             <div className="mt-6">
-              <div className="relative h-1.5 rounded-pill bg-cream">
+              <div className="relative h-1.5 rounded-pill bg-surface">
                 <div
-                  className="absolute inset-y-0 start-0 rounded-pill bg-red-600 transition-all duration-3 ease-out"
+                  className="absolute inset-y-0 start-0 rounded-pill bg-accent transition-all duration-3 ease-out"
                   style={{ width: `${((statusIdx(shownStatus) + 1) / steps.length) * 100}%` }}
                 />
               </div>
@@ -199,7 +199,7 @@ export default function Track() {
                   const active = i <= statusIdx(shownStatus)
                   return (
                     <li key={o.id} className="flex flex-col items-center gap-1.5">
-                      <span className={`flex h-8 w-8 items-center justify-center rounded-full border-2 font-display text-cap font-bold ${active ? 'border-red-600 bg-red-600 text-white' : 'border-line bg-paper text-ink-mute'}`}>
+                      <span className={`flex h-8 w-8 items-center justify-center rounded-full border-2 font-display text-cap font-bold ${active ? 'border-accent bg-accent text-on-accent' : 'border-line bg-paper text-ink-mute'}`}>
                         {i + 1}
                       </span>
                       <span className={`text-cap font-semibold ${active ? 'text-ink' : 'text-ink-mute'}`}>{o.name}</span>
@@ -211,7 +211,7 @@ export default function Track() {
             </div>
 
             {pushSupported() && perm !== 'granted' && (
-              <button onClick={turnOnNotifications} className="mt-4 w-full rounded-pill border border-line bg-cream px-4 py-2.5 text-b2 font-bold text-ink transition-colors hover:border-red-600">
+              <button onClick={turnOnNotifications} className="mt-4 w-full rounded-pill border border-line bg-surface px-4 py-2.5 text-b2 font-bold text-ink transition-colors hover:border-red-600">
                 {perm === 'denied' ? 'الإشعارات متقفلة من إعدادات المتصفح' : 'فعّل الإشعارات — نبلّغك أول ما الطلب يتحرك'}
               </button>
             )}
@@ -249,7 +249,7 @@ export default function Track() {
                     <span className="num">{etaMinutes(meters)}</span> دقيقة.
                   </p>
                 ) : (
-                  <button onClick={shareMyLocation} className="mt-3 rounded-pill border border-line bg-cream px-4 py-2 text-b2 font-bold">
+                  <button onClick={shareMyLocation} className="mt-3 rounded-pill border border-line bg-surface px-4 py-2 text-b2 font-bold">
                     شارك موقعك عشان نعرف السواق قرب منك قد إيه
                   </button>
                 )}

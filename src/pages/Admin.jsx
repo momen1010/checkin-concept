@@ -54,7 +54,7 @@ export default function Admin() {
   if (auth.state !== 'in') {
     return (
       <div className="shell flex min-h-[70vh] items-center justify-center py-section">
-        <div className="w-full max-w-sm rounded-lg border border-line bg-cream p-8 shadow-sm">
+        <div className="w-full max-w-sm rounded-lg border border-line bg-surface p-8 shadow-sm">
           <h1 className="font-display text-d3 font-extrabold">لوحة التحكم</h1>
           <p className="mt-1 text-b2 text-ink-mute">دخول إدارة المطعم بس.</p>
           <form
@@ -79,7 +79,7 @@ export default function Admin() {
   if (!ADMIN_EMAILS.includes((auth.user?.email || '').toLowerCase())) {
     return (
       <div className="shell flex min-h-[70vh] items-center justify-center py-section">
-        <div className="w-full max-w-sm rounded-lg border border-line bg-cream p-8 text-center shadow-sm">
+        <div className="w-full max-w-sm rounded-lg border border-line bg-surface p-8 text-center shadow-sm">
           <h1 className="font-display text-d3 font-extrabold">لوحة التحكم</h1>
           <p className="mt-2 text-b1 text-ink-soft">الحساب ده مش حساب إدارة.</p>
           <p className="mt-1 text-b2 text-ink-mute" dir="ltr">{auth.user?.email || auth.user?.uid || ''}</p>
@@ -94,12 +94,12 @@ export default function Admin() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-d3 font-extrabold">لوحة التحكم</h1>
         <div className="flex items-center gap-2">
-          <div className="flex rounded-pill border border-line bg-cream p-1">
+          <div className="flex rounded-pill border border-line bg-surface p-1">
             {[['orders', 'الطلبات'], ['menu', 'المنيو'], ['offers', 'العروض']].map(([id, name]) => (
               <button
                 key={id}
                 onClick={() => setTab(id)}
-                className={`rounded-pill px-4 py-2 font-display text-b2 font-bold transition-colors ${tab === id ? 'bg-ink text-cream' : 'text-ink-soft hover:text-ink'}`}
+                className={`rounded-pill px-4 py-2 font-display text-b2 font-bold transition-colors ${tab === id ? 'bg-accent text-on-accent' : 'text-ink-soft hover:text-ink'}`}
               >
                 {name}
               </button>
@@ -154,7 +154,7 @@ function EditableItems({ coll, docs, reload, fields }) {
   return (
     <div className="mt-8 space-y-3">
       {docs.map((d) => (
-        <div key={d.id} className="rounded-lg border border-line bg-cream p-5">
+        <div key={d.id} className="rounded-lg border border-line bg-surface p-5">
           <div className="flex flex-wrap items-center gap-3">
             <ItemImage src={d.img} name={d.name} className="h-14 w-14 rounded-md" />
             {fields.map(([k, label, w]) => (
