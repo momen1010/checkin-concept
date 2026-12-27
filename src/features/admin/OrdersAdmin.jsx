@@ -411,7 +411,7 @@ export default function OrdersAdmin() {
                 {(o.lines || []).map((l, i) => (
                   <li key={i}>
                     • {l.name} ×{l.qty} — <span className="num">{l.price * l.qty}</span> ج.م
-                    {l.offerId && <span className="ms-2 rounded-pill bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white">عرض</span>}
+                    {l.offerId && <span className="ms-2 rounded-pill bg-accent px-1.5 py-0.5 text-[10px] font-bold text-on-accent">عرض</span>}
                   </li>
                 ))}
               </ul>

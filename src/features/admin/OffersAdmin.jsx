@@ -175,7 +175,7 @@ export default function OffersAdmin() {
                 <button
                   key={id}
                   onClick={() => setDraft((d) => ({ ...d, type: id, items: [] }))}
-                  className={`rounded-pill px-3 py-1.5 text-cap font-bold transition-colors ${draft.type === id ? 'bg-ink text-cream' : 'text-ink-soft hover:text-ink'}`}
+                  className={`rounded-pill px-3 py-1.5 text-cap font-bold transition-colors ${draft.type === id ? 'bg-accent text-on-accent' : 'text-ink-soft hover:text-ink'}`}
                 >
                   {label}
                 </button>
