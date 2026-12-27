@@ -1,50 +1,132 @@
 /**
- * Tailwind reads every value from the design tokens in src/design/tokens.css.
- * Change a token there and the whole site follows; nothing here hardcodes a colour.
+ * الشريعي design tokens -> Tailwind.
+ * Every value points at src/design/tokens.css; nothing here hardcodes a colour.
+ *
+ * The second half of the colour map is a compatibility layer: a handful of
+ * utility screens (admin, courier, tracking) still use the v1 names, and those
+ * names now resolve to the same red/yellow system so no page can fall back to
+ * a black or a cream surface.
  */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
-    screens: { xs: '380px', sm: '640px', md: '768px', lg: '1024px', xl: '1280px', '2xl': '1536px' },
+    screens: {
+      xs: '375px',
+      sm: '640px',
+      md: '768px',
+      lg: '1024px',
+      xl: '1280px',
+      '2xl': '1536px',
+      '3xl': '1920px',
+    },
     extend: {
       colors: {
-        red: { 900: 'var(--ci-red-900)', 700: 'var(--ci-red-700)', 600: 'var(--ci-red-600)', 500: 'var(--ci-red-500)' },
-        yellow: { 500: 'var(--ci-yellow-500)', 400: 'var(--ci-yellow-400)', 200: 'var(--ci-yellow-200)' },
-        cream: 'var(--ci-cream)',
-        paper: 'var(--ci-paper)',
-        ink: { DEFAULT: 'var(--ci-ink)', soft: 'var(--ci-ink-soft)', mute: 'var(--ci-ink-mute)' },
-        line: 'var(--ci-line)',
+        canvas: {
+          DEFAULT: 'rgb(var(--sh-canvas-rgb) / <alpha-value>)',
+          deep: 'rgb(var(--sh-canvas-deep-rgb) / <alpha-value>)',
+        },
+        surface: {
+          DEFAULT: 'rgb(var(--sh-surface-rgb) / <alpha-value>)',
+          soft: 'rgb(var(--sh-surface-soft-rgb) / <alpha-value>)',
+        },
+        ink: {
+          DEFAULT: 'rgb(var(--sh-ink-rgb) / <alpha-value>)',
+          dim: 'var(--sh-ink-dim)',
+          mute: 'var(--sh-ink-mute)',
+          faint: 'var(--sh-ink-faint)',
+        },
+        accent: {
+          DEFAULT: 'rgb(var(--sh-accent-rgb) / <alpha-value>)',
+          hot: 'rgb(var(--sh-accent-hot-rgb) / <alpha-value>)',
+        },
+        'on-accent': 'rgb(var(--sh-on-accent-rgb) / <alpha-value>)',
+        brand: 'rgb(var(--sh-brand-rgb) / <alpha-value>)',
+        line: 'var(--sh-line)',
+        'line-soft': 'var(--sh-line-soft)',
+        scrim: 'var(--sh-scrim)',
+        inset: 'var(--sh-inset)',
+        photo: 'var(--sh-surface-soft)',
+
+        /* --- v1 names, resolved into the new system ---------------- */
+        cream: 'rgb(var(--sh-canvas-rgb) / <alpha-value>)',
+        paper: 'rgb(var(--sh-surface-rgb) / <alpha-value>)',
+        red: {
+          900: 'rgb(var(--sh-brand-rgb) / <alpha-value>)',
+          700: 'rgb(var(--sh-brand-rgb) / <alpha-value>)',
+          600: 'rgb(var(--sh-accent-rgb) / <alpha-value>)',
+          500: 'rgb(var(--sh-accent-hot-rgb) / <alpha-value>)',
+        },
+        yellow: {
+          500: 'rgb(var(--sh-accent-rgb) / <alpha-value>)',
+          400: 'rgb(var(--sh-accent-rgb) / <alpha-value>)',
+          200: 'rgb(var(--sh-accent-hot-rgb) / <alpha-value>)',
+        },
       },
       fontFamily: {
-        display: ['"Baloo Bhaijaan 2"', 'Tajawal', 'system-ui', 'sans-serif'],
-        body: ['Rubik', '"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'],
+        display: ['var(--sh-font-display)'],
+        body: ['var(--sh-font-body)'],
       },
       fontSize: {
-        'd1': ['var(--ci-text-d1)', { lineHeight: '0.95', letterSpacing: '-0.02em' }],
-        'd2': ['var(--ci-text-d2)', { lineHeight: '1', letterSpacing: '-0.02em' }],
-        'd3': ['var(--ci-text-d3)', { lineHeight: '1.05', letterSpacing: '-0.01em' }],
-        'h1': ['var(--ci-text-h1)', { lineHeight: '1.15' }],
-        'h2': ['var(--ci-text-h2)', { lineHeight: '1.2' }],
-        'h3': ['var(--ci-text-h3)', { lineHeight: '1.3' }],
-        'b1': ['var(--ci-text-b1)', { lineHeight: '1.7' }],
-        'b2': ['var(--ci-text-b2)', { lineHeight: '1.65' }],
-        'cap': ['var(--ci-text-cap)', { lineHeight: '1.4', letterSpacing: '0.06em' }],
-      },
-      spacing: {
-        section: 'var(--ci-space-section)',
-        band: 'var(--ci-space-band)',
+        d1: ['var(--sh-text-d1)', { lineHeight: 'var(--sh-leading-tight)', letterSpacing: '-0.01em' }],
+        d2: ['var(--sh-text-d2)', { lineHeight: 'var(--sh-leading-tight)', letterSpacing: '-0.01em' }],
+        h1: ['var(--sh-text-h1)', { lineHeight: 'var(--sh-leading-snug)' }],
+        h2: ['var(--sh-text-h2)', { lineHeight: 'var(--sh-leading-snug)' }],
+        h3: ['var(--sh-text-h3)', { lineHeight: 'var(--sh-leading-snug)' }],
+        b1: ['var(--sh-text-b1)', { lineHeight: 'var(--sh-leading-body)' }],
+        b2: ['var(--sh-text-b2)', { lineHeight: 'var(--sh-leading-snug)' }],
+        cap: ['var(--sh-text-cap)', { lineHeight: '1.3' }],
       },
       borderRadius: {
-        xs: 'var(--ci-radius-xs)', sm: 'var(--ci-radius-sm)', md: 'var(--ci-radius-md)',
-        lg: 'var(--ci-radius-lg)', xl: 'var(--ci-radius-xl)', pill: 'var(--ci-radius-pill)',
+        sm: 'var(--sh-radius-sm)',
+        md: 'var(--sh-radius-md)',
+        lg: 'var(--sh-radius-lg)',
+        xl: 'var(--sh-radius-xl)',
+        pill: 'var(--sh-radius-pill)',
+      },
+      spacing: {
+        section: 'var(--sh-space-section)',
+        header: 'var(--sh-header-h)',
+      },
+      maxWidth: {
+        shell: 'var(--sh-shell)',
       },
       boxShadow: {
-        sm: 'var(--ci-shadow-sm)', md: 'var(--ci-shadow-md)', lg: 'var(--ci-shadow-lg)',
-        sticker: 'var(--ci-shadow-sticker)', inset: 'var(--ci-shadow-inset)',
+        1: 'var(--sh-shadow-1)',
+        2: 'var(--sh-shadow-2)',
+        3: 'var(--sh-shadow-3)',
+        glow: 'var(--sh-shadow-glow)',
+        'accent-glow': 'var(--sh-shadow-accent)',
       },
-      transitionTimingFunction: { std: 'var(--ci-ease-std)', out: 'var(--ci-ease-out)' },
-      transitionDuration: { 1: 'var(--ci-dur-1)', 2: 'var(--ci-dur-2)', 3: 'var(--ci-dur-3)' },
-      maxWidth: { shell: 'var(--ci-shell)' },
+      transitionDuration: {
+        1: 'var(--sh-dur-1)',
+        2: 'var(--sh-dur-2)',
+        3: 'var(--sh-dur-3)',
+      },
+      transitionTimingFunction: {
+        std: 'var(--sh-ease-std)',
+        out: 'var(--sh-ease-out)',
+      },
+      keyframes: {
+        rise: {
+          from: { opacity: 0, transform: 'translateY(18px)' },
+          to: { opacity: 1, transform: 'none' },
+        },
+        fade: { from: { opacity: 0 }, to: { opacity: 1 } },
+        pop: {
+          from: { opacity: 0, transform: 'scale(.96) translateY(8px)' },
+          to: { opacity: 1, transform: 'none' },
+        },
+        pulseAccent: {
+          '0%,100%': { boxShadow: '0 0 20px rgba(255,212,0,.22)' },
+          '50%': { boxShadow: '0 0 42px rgba(255,212,0,.55)' },
+        },
+      },
+      animation: {
+        rise: 'rise .6s cubic-bezier(.2,.7,.2,1) both',
+        fade: 'fade .4s ease both',
+        pop: 'pop .22s ease-out both',
+        'pulse-accent': 'pulseAccent 3s ease-in-out infinite',
+      },
     },
   },
   plugins: [],
