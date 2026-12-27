@@ -287,7 +287,7 @@ export default function OrdersAdmin() {
           ['متوسط الطلب', money(stats.avg), 'ج.م'],
           ['محتاج متابعة', money(stats.open), 'طلب'],
         ].map(([label, value, unit]) => (
-          <div key={label} className="rounded-lg border border-line bg-cream p-4">
+          <div key={label} className="rounded-lg border border-line bg-surface p-4">
             <p className="text-cap font-semibold text-ink-mute">{label}</p>
             <p className="mt-1 font-display text-h1 font-extrabold">
               <span className="num">{value}</span> <span className="text-b2 font-bold text-ink-mute">{unit}</span>
@@ -301,7 +301,7 @@ export default function OrdersAdmin() {
           <p className="text-cap font-semibold text-ink-mute">الأكثر مبيعاً النهاردة</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {stats.top.map(([name, qty]) => (
-              <span key={name} className="inline-flex items-center gap-2 rounded-pill border border-line bg-cream px-3 py-1 text-b2 font-bold">
+              <span key={name} className="inline-flex items-center gap-2 rounded-pill border border-line bg-surface px-3 py-1 text-b2 font-bold">
                 {name}
                 <span className="num text-ink-mute">×{qty}</span>
               </span>
@@ -357,7 +357,7 @@ export default function OrdersAdmin() {
         {visible.map((o) => {
           const isFresh = fresh.includes(o.id)
           return (
-            <div key={o.id} className={`rounded-lg border p-5 transition-colors ${isFresh ? 'border-red-600 bg-red-50' : 'border-line bg-cream'}`}>
+            <div key={o.id} className={`rounded-lg border p-5 transition-colors ${isFresh ? 'border-accent bg-accent/10' : 'border-line bg-surface'}`}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="num font-display text-h3 font-extrabold">#{o.id.slice(0, 6)}</span>

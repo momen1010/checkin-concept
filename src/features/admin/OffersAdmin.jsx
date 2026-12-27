@@ -167,7 +167,7 @@ export default function OffersAdmin() {
       {msg && <p className="mt-3 text-b2 font-semibold text-red-600" role="status">{msg}</p>}
 
       {draft && (
-        <div className="mt-5 rounded-lg border-2 border-red-600/30 bg-cream p-5">
+        <div className="mt-5 rounded-lg border-2 border-red-600/30 bg-surface p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-display text-h2 font-extrabold">{draft.id ? 'تعديل عرض' : 'عرض جديد'}</h3>
             <div className="flex rounded-pill border border-line bg-paper p-1">
@@ -248,7 +248,7 @@ export default function OffersAdmin() {
             {draft.items.length > 0 && (
               <ul className="mt-3 space-y-2">
                 {draft.items.map((l) => (
-                  <li key={l.id} className="flex items-center gap-2 rounded-md border border-line bg-cream px-3 py-2 text-b2">
+                  <li key={l.id} className="flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-b2">
                     <span className="min-w-0 flex-1 truncate">{l.name}</span>
                     {draft.type === 'bundle' ? (
                       <>
@@ -302,13 +302,13 @@ export default function OffersAdmin() {
           const old = oldPriceOf(o)
           const price = offerPriceOf(o)
           return (
-            <div key={o.id} className="rounded-lg border border-line bg-cream p-4">
+            <div key={o.id} className="rounded-lg border border-line bg-surface p-4">
               <div className="flex flex-wrap items-center gap-3">
                 <img src={offerImage(o)} alt="" className="h-14 w-14 rounded-md object-cover" />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-display text-h3 font-bold">{offerTitle(o)}</span>
-                    <span className={`rounded-pill px-2 py-0.5 text-cap font-bold ${live ? 'bg-green-100 text-green-800' : 'bg-cream text-ink-mute border border-line'}`}>
+                    <span className={`rounded-pill px-2 py-0.5 text-cap font-bold ${live ? 'bg-green-100 text-green-800' : 'bg-surface text-ink-mute border border-line'}`}>
                       {live ? 'شغال' : 'موقوف'}
                     </span>
                     <span className="rounded-pill border border-line px-2 py-0.5 text-cap text-ink-mute">
