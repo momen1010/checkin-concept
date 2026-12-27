@@ -1,99 +1,76 @@
 import { useEffect, useState } from 'react'
-import Button from '@/design/components/Button.jsx'
-import { useTray } from '@/features/tray/TrayContext.jsx'
+
+const HIDE_KEY = 'elshre3y-install-hidden'
 
 /**
- * InstallPrompt — the "add to home screen" offer.
- * It waits until the visitor has actually scrolled past the first screen, docks
- * to the bottom edge, and a dismissal keeps it away for a week. It never shows
- * while the order bar is docked in the same place.
+ * InstallPrompt — a slim bottom bar, never a card over the menu.
+ * It waits until the visitor has actually used the site, stays clear of the
+ * safe area and of the tray bar, and remembers a "no".
  */
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000
-const STORE_KEY = 'elshre3y-install-dismissed-at'
-
 export default function InstallPrompt() {
   const [evt, setEvt] = useState(null)
-  const [scrolled, setScrolled] = useState(false)
-  const { count } = useTray()
+  const [hidden, setHidden] = useState(false)
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
-    let dismissedAt = 0
-    try { dismissedAt = Number(localStorage.getItem(STORE_KEY) || 0) } catch { /* private mode */ }
-    if (dismissedAt && Date.now() - dismissedAt < WEEK_MS) return undefined
-
+    try { if (localStorage.getItem(HIDE_KEY) === '1') setHidden(true) } catch { /* ignore */ }
     const onPrompt = (e) => { e.preventDefault(); setEvt(e) }
-    const onInstalled = () => {
-      try { localStorage.setItem(STORE_KEY, String(Date.now())) } catch { /* ignore */ }
-      setEvt(null)
-    }
+    const onInstalled = () => { setEvt(null); setHidden(true) }
     window.addEventListener('beforeinstallprompt', onPrompt)
     window.addEventListener('appinstalled', onInstalled)
+
+    const timer = setTimeout(() => setReady(true), 8000)
+    const onScroll = () => { if (window.scrollY > 900) setReady(true) }
+    window.addEventListener('scroll', onScroll, { passive: true })
+
     return () => {
+      clearTimeout(timer)
+      window.removeEventListener('scroll', onScroll)
       window.removeEventListener('beforeinstallprompt', onPrompt)
       window.removeEventListener('appinstalled', onInstalled)
     }
   }, [])
 
-  // only once the visitor is down by the footer: a meaningful scroll, and a spot
-  // where the bar cannot land on a photo or a menu card
-  useEffect(() => {
-    if (!evt) return undefined
-    const onScroll = () => {
-      const doc = document.documentElement
-      const fromBottom = doc.scrollHeight - (window.scrollY + window.innerHeight)
-      if (window.scrollY > Math.max(window.innerHeight, 640) && fromBottom < window.innerHeight * 1.1) {
-        setScrolled(true)
-      }
-    }
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-    }
-  }, [evt])
-
-  const shown = scrolled && Boolean(evt) && count === 0
-
-  // reserve the strip it occupies so nothing at the end of the page sits under it
-  useEffect(() => {
-    if (!shown) return undefined
-    const before = document.body.style.paddingBottom
-    document.body.style.paddingBottom = 'calc(5rem + env(safe-area-inset-bottom, 0px))'
-    return () => { document.body.style.paddingBottom = before }
-  }, [shown])
-
-  if (!shown) return null
-
-  const dismiss = () => {
-    setScrolled(false)
-    try { localStorage.setItem(STORE_KEY, String(Date.now())) } catch { /* ignore */ }
-  }
+  if (!evt || hidden || !ready) return null
 
   const install = async () => {
     try {
       await evt.prompt()
       await evt.userChoice
-    } catch { /* the visitor closed the browser sheet */ }
-    dismiss()
+      setEvt(null)
+    } catch { /* user dismissed */ }
+  }
+
+  const dismiss = () => {
+    setHidden(true)
+    try { localStorage.setItem(HIDE_KEY, '1') } catch { /* ignore */ }
   }
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-ink bg-paper px-4 py-2.5 shadow-lg">
-      <div className="mx-auto flex max-w-shell items-center gap-3">
-        <img src="/images/icon-192.png" alt="" width="40" height="40" className="h-10 w-10 shrink-0 rounded-md" />
-        <p className="min-w-0 flex-1 text-cap font-semibold leading-snug text-ink-soft sm:text-b2">
-          ثبّت الشريعي على موبايلك — بيفتح بنقرة وأسرع من المتصفح.
-        </p>
-        <Button size="sm" onClick={install}>ثبّت</Button>
+    <div
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur"
+      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+    >
+      <div className="container-page flex items-center gap-3 py-2.5">
+        <img src="/images/icon-192.png" alt="" width="36" height="36" className="h-9 w-9 rounded-md" />
+        <div className="min-w-0 flex-1">
+          <p className="text-b2 font-bold text-ink">ثبّت الشريعي على موبايلك</p>
+          <p className="truncate text-cap text-ink-mute">يفتح بنقرة، وأسرع من المتصفح.</p>
+        </div>
+        <button
+          type="button"
+          onClick={install}
+          className="min-h-[40px] shrink-0 rounded-pill bg-accent px-4 text-b2 font-bold text-on-accent transition-colors duration-1 hover:bg-accent-hot"
+        >
+          ثبّت
+        </button>
         <button
           type="button"
           onClick={dismiss}
-          aria-label="اقفل الرسالة"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-pill border border-line text-ink-soft transition-colors duration-2 hover:border-ink hover:text-ink"
+          aria-label="مش دلوقتي"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-pill text-ink-faint transition-colors duration-1 hover:text-ink"
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
