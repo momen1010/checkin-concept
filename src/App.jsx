@@ -26,8 +26,9 @@ export default function App() {
       <OffersProvider>
       <TrayProvider>
         <ScrollToTop />
+        <a href="#main" className="skip-link">تخطَّ إلى المحتوى</a>
         <Header />
-        <main>
+        <main id="main">
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/menu" element={<MenuPage />} />
