@@ -1,33 +1,50 @@
+import { useMemo, useState } from 'react'
 import SectionHeading from '@/design/components/SectionHeading.jsx'
+import Button from '@/design/components/Button.jsx'
 import MenuItemCard from '@/design/components/MenuItemCard.jsx'
-import { signature } from '@/data/menu.js'
+import DishSheet from '@/design/components/DishSheet.jsx'
+import { Stagger, StaggerItem } from '@/design/components/Reveal.jsx'
+import { categories, items } from '@/data/menu.js'
+import { useMenu } from '@/lib/useMenu.js'
 
-/** SignatureRail — snap-scrolling showcase of the six hero dishes. */
+/**
+ * SignatureRail — the short list the restaurant would start you on.
+ * House dishes first (the menu marks them), then one from each section, so a
+ * first-time visitor sees the range without scrolling 187 items.
+ */
 export default function SignatureRail() {
+  const { items: menu } = useMenu()
+  const [sheet, setSheet] = useState(null)
+
+  const picks = useMemo(() => {
+    const signature = menu.filter((i) => i.signature)
+    const oneEach = categories
+      .map((c) => menu.find((i) => i.cat === c.id && !i.signature))
+      .filter(Boolean)
+    return [...signature, ...oneEach].slice(0, 8)
+  }, [menu])
+
+  if (!picks.length) return null
+
   return (
-    <section aria-labelledby="sig" className="py-section">
-      <div className="shell">
-        <div className="flex items-end justify-between gap-4">
-          <SectionHeading
-            eyebrow="الأكثر طلباً"
-            title="الأطباق اللي بتتطلب بالاسم"
-            lead="ست أطباق الناس بترجع لها. اسحب وشوفهم كلهم، واضغط أضف لو حابب تجرب الطلب."
-          />
-          <div className="hidden shrink-0 items-center gap-2 pb-2 text-ink-mute sm:flex" aria-hidden>
-            <span className="text-b2">اسحب</span>
-            <svg width="30" height="12" viewBox="0 0 30 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M28 6H3M8 1L3 6l5 5"/></svg>
-          </div>
-        </div>
-      </div>
-      <div className="shell bleed-end mt-10 !px-0">
-        <div className="rail" role="list">
-          {signature.map((item) => (
-            <div role="listitem" key={item.id} className="w-[17rem] xs:w-72">
-              <MenuItemCard item={item} />
-            </div>
-          ))}
-        </div>
-      </div>
+    <section aria-labelledby="picks-title" className="container-page py-section">
+      <SectionHeading
+        id="picks-title"
+        eyebrow="من هنا تبدأ"
+        title="أطباق نقترحها عليك"
+        lead="لو دي أول مرة تطلب من الشريعي، دي أطباق من كل قسم في المنيو."
+        action={<Button to="/menu" variant="outline" size="sm" className="shrink-0">كل المنيو</Button>}
+      />
+
+      <Stagger className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {picks.map((p, i) => (
+          <StaggerItem key={p.id}>
+            <MenuItemCard item={p} layout="card" onOpen={setSheet} priority={i < 4} />
+          </StaggerItem>
+        ))}
+      </Stagger>
+
+      <DishSheet item={sheet} menu={menu} onClose={() => setSheet(null)} />
     </section>
   )
 }
