@@ -22,3 +22,10 @@ npm run preview  # معاينة الإنتاج
 - `src/data/menu.js` — محتوى المنيو
 
 كل التفاصيل في [DESIGN-SYSTEM.md](./DESIGN-SYSTEM.md).
+
+## Secrets
+
+`.env.production` is tracked in a public repo, so it may hold public build values only
+(Firebase web config, the VAPID **public** key). Never put a secret in it: no private
+keys, no service-account JSON, no API tokens. Server secrets live in the host's
+environment variables (Vercel → Settings → Environment Variables, Production and Preview).
