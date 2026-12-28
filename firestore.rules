@@ -62,7 +62,8 @@ service cloud.firestore {
         && request.resource.data.code is string;
       allow update: if request.resource.data.endpoint == resource.data.endpoint
         && request.resource.data.keys().hasOnly(['endpoint', 'keys', 'code', 'createdAt', 'expireAt']);
-      allow read, delete: if false;
+      // the api/notify route reads and prunes subscriptions with the admin's own token
+      allow read, delete: if isAdmin();
     }
 
     match /{document=**} { allow read, write: if false; }
