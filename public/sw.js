@@ -4,7 +4,7 @@
 const VERSION = 'checkin-v1'
 const SHELL = `${VERSION}-shell`
 const ASSETS = `${VERSION}-assets`
-const SHELL_URLS = ['/', '/offline.html', '/manifest.webmanifest', '/images/icon-192.png', '/images/icon-512.png']
+const SHELL_URLS = ['./', './offline.html', './manifest.webmanifest', './images/icon-192.png', './images/icon-512.png']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -34,7 +34,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(SHELL).then((c) => c.put(req, copy)).catch(() => {})
           return res
         })
-        .catch(async () => (await caches.match(req)) || (await caches.match('/')) || (await caches.match('/offline.html'))),
+        .catch(async () => (await caches.match(req)) || (await caches.match('./')) || (await caches.match('./offline.html'))),
     )
     return
   }
@@ -63,8 +63,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title || 'تشك-إن', {
       body: data.body || 'في جديد على طلبك',
-      icon: '/images/icon-192.png',
-      badge: '/images/icon-192.png',
+      icon: './images/icon-192.png',
+      badge: './images/icon-192.png',
       dir: 'rtl',
       lang: 'ar',
       tag: data.tag || 'checkin-order',
