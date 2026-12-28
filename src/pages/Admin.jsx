@@ -7,7 +7,7 @@ import { orderStatuses } from '@/config/site.js'
 import OffersAdmin from '@/features/admin/OffersAdmin.jsx'
 import OrdersAdmin from '@/features/admin/OrdersAdmin.jsx'
 
-const ADMIN_EMAILS = ['momen@checkin-momen.app', 'memo70931@gmail.com']
+const ADMIN_EMAILS = ['memo70931@gmail.com']
 
 const inputCls =
   'w-full rounded-md border border-line bg-paper px-3 py-2 font-body text-b2 text-ink focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600/20'

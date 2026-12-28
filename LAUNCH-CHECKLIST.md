@@ -11,7 +11,7 @@
 
 ## خطوة واحدة من حساب جوجل (دقيقتين)
 تفعيل دخول لوحة التحكم من Firebase Console (مجاني على خطة Spark):
-1. افتح https://console.firebase.google.com/project/checkin-momen/authentication
+1. افتح Firebase Console ← مشروع الديمو ← Authentication
 2. اضغط Get started ثم Email/Password وفعّلها (Save).
 3. من Users اضغط Add user واكتب إيميل وباسورد الإدارة.
 بعدها لوحة التحكم /admin تشتغل مباشرة (تعديل منيو وعروض وأسعار + حالة الطلبات).

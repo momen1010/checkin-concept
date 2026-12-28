@@ -4,8 +4,9 @@
  */
 import crypto from 'node:crypto'
 
-export const ADMINS = ['momen@checkin-momen.app', 'memo70931@gmail.com']
-const PROJECT = 'checkin-momen'
+export const ADMINS = ['memo70931@gmail.com']
+// The demo's own Firebase project; set FIREBASE_PROJECT_ID in the deployment.
+const PROJECT = process.env.FIREBASE_PROJECT_ID || 'checkin-demo'
 const BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`
 
 export const sha256 = (s) => crypto.createHash('sha256').update(String(s)).digest('hex')
