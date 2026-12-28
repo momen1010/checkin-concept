@@ -6,7 +6,7 @@ import crypto from 'node:crypto'
 
 export const ADMINS = ['memo70931@gmail.com']
 // The demo's own Firebase project; set FIREBASE_PROJECT_ID in the deployment.
-const PROJECT = process.env.FIREBASE_PROJECT_ID || 'checkin-demo'
+const PROJECT = process.env.FIREBASE_PROJECT_ID || 'gen-lang-client-0907198274'
 const BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`
 
 export const sha256 = (s) => crypto.createHash('sha256').update(String(s)).digest('hex')
@@ -159,7 +159,7 @@ export async function customToken(uid, claims) {
 
 /** Admin check: Google's Identity Toolkit validates the ID token; we check the
  *  verified email against the admin list. */
-const WEB_API_KEY = process.env.FIREBASE_WEB_API_KEY || 'AIzaSyBs7YHi3RSUejKX8XcxXEzlJH3rR5x1Ji8'
+const WEB_API_KEY = process.env.FIREBASE_WEB_API_KEY || 'AIzaSyAo8D8PIsMmJDY3iHH094HICGT7eXmHDMw'
 
 export async function requireAdmin(req) {
   const header = req.headers.authorization || ''

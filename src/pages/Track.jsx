@@ -4,6 +4,8 @@ import Button from '@/design/components/Button.jsx'
 import Badge from '@/design/components/Badge.jsx'
 import LiveMap from '@/components/LiveMap.jsx'
 import { distanceMeters, etaMinutes, kmLabel } from '@/lib/geo.js'
+import { db } from '@/lib/firebase.js'
+import { phoneHash } from '@/lib/codes.js'
 import { enablePush, notifyNow, pushSupported } from '@/lib/push.js'
 import { orderStatuses } from '@/config/site.js'
 import { useTray } from '@/features/tray/TrayContext.jsx'
@@ -14,8 +16,9 @@ const inputCls =
 const LAST_ORDER_KEY = 'checkin-last-order'
 const POLL_MS = 20000
 
-/** Track — the order lookup goes through the small server, which checks the phone
- *  against a hash. Nothing about the customer is readable from the browser. */
+/** Track — the lookup runs in the browser. The tracking code is the credential and
+ *  the track document holds nothing but a status and a phone hash; the phone the
+ *  customer types is hashed here and compared. No server and no key involved. */
 export default function Track() {
   const [code, setCode] = useState('')
   const [phone, setPhone] = useState('')
@@ -51,15 +54,15 @@ export default function Track() {
   const trackId = code.trim().toUpperCase()
 
   const fetchStatus = async (trackCode, userPhone) => {
-    const res = await fetch('/api/track', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code: trackCode, phone: userPhone }),
-    })
-    if (res.status === 404) return null
-    if (!res.ok) throw new Error('lookup failed')
-    const data = await res.json()
-    return data.found ? data : null
+    if (!db) throw new Error('firebase_not_configured')
+    const { doc, getDoc } = await import('firebase/firestore')
+    const snap = await getDoc(doc(db, 'track', String(trackCode || '').trim().toUpperCase()))
+    if (!snap.exists()) return null
+    const t = snap.data() || {}
+    const hashed = await phoneHash(userPhone)
+    if (!t.phoneHash || t.phoneHash !== hashed) return null
+    // the driver's live position stays private to the admin and the driver
+    return { found: true, status: t.status || 'new', driver: null, driverLastSeen: null }
   }
 
   const lookup = async (e) => {

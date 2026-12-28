@@ -27,12 +27,15 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // tracking docs hold only a phone hash; the lookup runs on the server
+    // tracking docs hold only a status and a phone hash. The code is the credential:
+    // fetching that one document is allowed, listing and querying never are, and the
+    // page only shows the order when the typed phone hashes to the stored value.
     match /track/{code} {
       allow create: if request.resource.data.keys().hasOnly(['status', 'phoneHash', 'orderId', 'updatedAt'])
         && request.resource.data.phoneHash is string
         && request.resource.data.phoneHash.size() == 64;
-      allow read, update, delete: if isAdmin();
+      allow get: if true;
+      allow update, delete: if isAdmin();
       allow list: if false;
     }
 
